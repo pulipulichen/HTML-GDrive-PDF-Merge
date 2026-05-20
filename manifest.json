@@ -1,0 +1,17 @@
+{
+  "name": "Google Drive PDF Merge",
+  "short_name": "GDrivePDF",
+  "description": "將 Google Drive 的投影片匯出並合併為單個 PDF 文件。",
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#2563eb",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "assets/favicon/favicon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

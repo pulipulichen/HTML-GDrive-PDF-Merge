@@ -6,3 +6,4 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 - Initialize changelog with the first release entry.
+- Complete `index.html` as a full-featured Google Slides PDF merger with URL/local input modes, page-trimming rules, processing logs, and merged file download support.
