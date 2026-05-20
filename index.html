@@ -129,6 +129,11 @@
                             <strong>注意：</strong>由於瀏覽器 CORS 限制，自動下載可能失敗。若無反應或失敗，請點擊下方「手動下載」連結，再切換到「本地檔案合併」。
                         </div>
                         <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">GAS Proxy 網址 (必填)</label>
+                            <input type="text" id="proxy-url" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="https://script.google.com/macros/s/.../exec" />
+                            <p class="text-xs text-gray-500 mt-1">請貼上你的 Google Apps Script 執行網址，程式會自動加上 `?url=...` 來取得 PDF 的 Base64。</p>
+                        </div>
+                        <div>
                             <label class="block text-sm font-medium text-gray-700 mb-1">Google Slides 網址清單 (一行一個)</label>
                             <textarea id="urls-input" class="w-full h-40 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 custom-scrollbar text-sm" placeholder="https://docs.google.com/presentation/d/.../edit">https://docs.google.com/presentation/d/1B47EKXlGhlndqLgaqNmz6GfiPDt8GlAmf9EgCXvPsio/edit?usp=sharing
 https://docs.google.com/presentation/d/1xIMxh418MtCIml-vxugIg4qpd-_sCBlJmdKm578s8GE/edit?usp=sharing
@@ -209,6 +214,7 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
             const panelUrl = document.getElementById('panel-url');
             const panelLocal = document.getElementById('panel-local');
             
+            const proxyUrlInput = document.getElementById('proxy-url');
             const urlsInput = document.getElementById('urls-input');
             const directLinksList = document.getElementById('direct-links-list');
             const btnProcessUrl = document.getElementById('btn-process-url');
@@ -236,6 +242,11 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
                 outFilename.value = savedFilename;
             }
 
+            const savedProxy = localStorage.getItem('pdfMerger_proxy');
+            if (savedProxy) {
+                proxyUrlInput.value = savedProxy;
+            }
+
             const savedUrls = localStorage.getItem('pdfMerger_urls');
             if (savedUrls) {
                 urlsInput.value = savedUrls;
@@ -244,6 +255,11 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
             // 監聽檔名輸入，自動儲存
             outFilename.addEventListener('input', (e) => {
                 localStorage.setItem('pdfMerger_filename', e.target.value);
+            });
+
+            // 監聽 Proxy 網址輸入，自動儲存
+            proxyUrlInput.addEventListener('input', (e) => {
+                localStorage.setItem('pdfMerger_proxy', e.target.value);
             });
 
             // --- 日誌系統 ---
@@ -467,8 +483,15 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
             // --- 執行按鈕事件 ---
             btnProcessUrl.addEventListener('click', async () => {
                 const urls = getUrlList();
+                const proxyBaseUrl = proxyUrlInput.value.trim();
+
                 if (urls.length === 0) {
                     addLog("請輸入至少一個網址", 'error');
+                    return;
+                }
+                
+                if (!proxyBaseUrl) {
+                    addLog("請輸入 GAS Proxy 網址", 'error');
                     return;
                 }
 
@@ -476,21 +499,44 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
                 toggleProcessingState(true, 'url');
 
                 const pdfBuffers = [];
-                const corsProxy = "https://corsproxy.io/?"; // 使用公開的 CORS Proxy
 
                 try {
                     for (let i = 0; i < urls.length; i++) {
                         const pdfUrl = convertToPdfUrl(urls[i]);
                         addLog(`準備下載 (${i + 1}/${urls.length}): ${pdfUrl}`, 'info');
                         
-                        const proxyUrl = corsProxy + encodeURIComponent(pdfUrl);
-                        const response = await fetch(proxyUrl);
+                        // 組合網址，加入 ?url= 參數
+                        const fetchUrl = new URL(proxyBaseUrl);
+                        fetchUrl.searchParams.set('url', pdfUrl);
+                        
+                        const response = await fetch(fetchUrl.toString());
                         
                         if (!response.ok) {
-                            throw new Error(`伺服器回應 ${response.status}。CORS Proxy 可能被 Google 阻擋。`);
+                            throw new Error(`伺服器回應 ${response.status}。GAS 執行可能發生錯誤或逾時。`);
                         }
                         
-                        const buffer = await response.arrayBuffer();
+                        const responseText = await response.text();
+                        
+                        // 清理 base64 (防範 GAS 包裝了 data:application/pdf;base64, 前綴)
+                        let base64Data = responseText.trim();
+                        if (base64Data.includes(',')) {
+                            base64Data = base64Data.split(',')[1];
+                        }
+                        
+                        let buffer;
+                        try {
+                            // 將 Base64 解碼成二進制資料 ArrayBuffer
+                            const binaryString = window.atob(base64Data);
+                            const len = binaryString.length;
+                            const bytes = new Uint8Array(len);
+                            for (let j = 0; j < len; j++) {
+                                bytes[j] = binaryString.charCodeAt(j);
+                            }
+                            buffer = bytes.buffer;
+                        } catch(e) {
+                            throw new Error("解析 Base64 失敗，請確認 GAS 回傳的是否為純 Base64 字串格式。");
+                        }
+                        
                         pdfBuffers.push(buffer);
                         addLog(`成功下載第 ${i + 1} 份檔案 (${(buffer.byteLength / 1024 / 1024).toFixed(2)} MB)`, 'success');
                     }
