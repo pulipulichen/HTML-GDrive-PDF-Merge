@@ -229,6 +229,23 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
             
             const outFilename = document.getElementById('out-filename');
 
+            // --- localStorage 資料持久化 ---
+            // 網頁載入時讀取先前儲存的資料
+            const savedFilename = localStorage.getItem('pdfMerger_filename');
+            if (savedFilename) {
+                outFilename.value = savedFilename;
+            }
+
+            const savedUrls = localStorage.getItem('pdfMerger_urls');
+            if (savedUrls) {
+                urlsInput.value = savedUrls;
+            }
+
+            // 監聽檔名輸入，自動儲存
+            outFilename.addEventListener('input', (e) => {
+                localStorage.setItem('pdfMerger_filename', e.target.value);
+            });
+
             // --- 日誌系統 ---
             const addLog = (msg, type = 'info') => {
                 if (logContainer.querySelector('.italic')) {
@@ -303,7 +320,11 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
                 });
             };
 
-            urlsInput.addEventListener('input', updateDirectLinks);
+            // 監聽網址輸入，自動儲存並更新下方連結
+            urlsInput.addEventListener('input', (e) => {
+                localStorage.setItem('pdfMerger_urls', e.target.value);
+                updateDirectLinks();
+            });
             updateDirectLinks(); // 初始化
 
             // --- 檔案處理邏輯 ---
