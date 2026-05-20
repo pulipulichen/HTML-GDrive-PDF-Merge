@@ -1,0 +1,49 @@
+# HTML GDrive PDF Merge
+
+[English](./README.md) | 繁體中文
+
+HTML GDrive PDF Merge 是一個以瀏覽器為核心的 PDF 合併工具，主要用於 Google Slides 工作流程。它可透過 Google Apps Script (GAS) Proxy 下載投影片 PDF，再依規則於前端完成合併。
+
+## Demo
+
+- [線上展示](https://pulipulichen.github.io/HTML-GDrive-PDF-Merge/)
+
+## 主要功能
+
+- 兩種工作模式：
+  - **網址自動合併（實驗性）**：將 Google Slides 網址轉為匯出 PDF 網址，透過 GAS Proxy 下載後在瀏覽器合併。
+  - **本地檔案合併（推薦）**：直接選取本地 PDF 檔，於瀏覽器端完成合併。
+- 為每個輸入網址自動產生「直接下載 PDF」連結，當 Proxy 下載失敗時可手動下載後改用本地模式。
+- 依檔案位置套用不同頁面裁切規則：
+  - 第一份、中間份、最後一份可設定不同起訖規則。
+  - 起始頁為 0-based；結尾採偏移值（例如 `-2`）。
+- 使用 localStorage 保存輸入：
+  - 輸出檔名、GAS Proxy 網址、網址清單。
+- 若沒有既有網址清單，會自動從 `url_list.txt` 載入預設網址。
+- 具備 PWA 能力（Service Worker + Manifest）與基本離線快取。
+
+## 目前實際流程（重要）
+
+- 目前前端**不是直接呼叫 Google Drive API**。
+- 專案本身**不處理 Google OAuth 授權流程**。
+- 在網址模式下，系統會以 `?url=<slides_export_pdf_url>` 呼叫你的 GAS Proxy。
+- Proxy 預期回傳 JSON 格式：
+  - `success: true|false`
+  - `base64: "<pdf base64 data>"`
+
+## 存取權限限制
+
+- 在「網址自動合併（GAS Proxy）」模式下，只能匯出「公開授權可存取」的檔案。
+- 本工具本身不代管登入授權，因此無法透過 Proxy 存取私人或受限權限檔案。
+- 若檔案權限不足，網址模式可能失敗；可改用頁面提供的直接下載連結手動下載，再切換到「本地檔案合併」。
+
+## 技術架構
+
+- **Google Apps Script (GAS) Proxy**：在網址模式中抓取目標 PDF，並以 Base64 JSON 回傳給前端。
+- **pdf-lib**：在前端執行 PDF 解析與合併。
+- **HTML5 + Vanilla JavaScript**：建構輕量介面、模式切換、狀態保存與合併流程。
+- **PWA（Service Worker + Web App Manifest）**：提供可安裝體驗與基本快取能力。
+
+## 專案連結
+
+- [GitHub Repository](https://github.com/pulipulichen/HTML-GDrive-PDF-Merge.git)

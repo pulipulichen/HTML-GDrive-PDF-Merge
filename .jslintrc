@@ -1,0 +1,14 @@
+{
+  "esversion": 11,
+  "browser": true,
+  "devel": true,
+  "module": true,
+  "globals": {
+    "PDFLib": false,
+    "self": false,
+    "caches": false
+  },
+  "exclude": [
+    "scripts/vendor/*.js"
+  ]
+}
