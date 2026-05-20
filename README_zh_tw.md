@@ -1,6 +1,6 @@
 # HTML GDrive PDF Merge
 
-[English](./README.md) | 繁體中文
+[English](./README.md) | [繁體中文](./README_zh_tw.md)
 
 HTML GDrive PDF Merge 是一個以瀏覽器為核心的 PDF 合併工具，主要用於 Google Slides 工作流程。它可透過 Google Apps Script (GAS) Proxy 下載投影片 PDF，再依規則於前端完成合併。
 
@@ -22,14 +22,15 @@ HTML GDrive PDF Merge 是一個以瀏覽器為核心的 PDF 合併工具，主�
 - 若沒有既有網址清單，會自動從 `url_list.txt` 載入預設網址。
 - 具備 PWA 能力（Service Worker + Manifest）與基本離線快取。
 
-## 目前實際流程（重要）
+## 使用方式（快速上手）
 
-- 目前前端**不是直接呼叫 Google Drive API**。
-- 專案本身**不處理 Google OAuth 授權流程**。
-- 在網址模式下，系統會以 `?url=<slides_export_pdf_url>` 呼叫你的 GAS Proxy。
-- Proxy 預期回傳 JSON 格式：
-  - `success: true|false`
-  - `base64: "<pdf base64 data>"`
+- 選擇工作模式：
+  - 想直接輸入連結就用「網址自動合併（實驗性）」。
+  - 已經有 PDF 檔就用「本地檔案合併（推薦）」。
+- 在網址模式下，將多個 Google Slides 網址一行一個貼上，確認 Proxy 網址後按下「自動下載並合併」。
+- 若網址模式失敗，可使用頁面提供的直接下載連結，手動下載 PDF 後切換到本地模式合併。
+- 在本地模式下，拖曳或選取多個 PDF，確認順序後按「開始合併本地檔案」。
+- 依需求調整輸出檔名與頁面裁切規則，完成後下載合併結果。
 
 ## 存取權限限制
 

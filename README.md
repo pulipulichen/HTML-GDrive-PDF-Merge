@@ -1,6 +1,6 @@
 # HTML GDrive PDF Merge
 
-English | [繁體中文](./README_zh_tw.md)
+[English](./README.md) | [繁體中文](./README_zh_tw.md)
 
 HTML GDrive PDF Merge is a browser-based PDF merger designed for Google Slides workflows. It can fetch slide PDFs through a Google Apps Script (GAS) proxy and merge them with custom page-trimming rules.
 
@@ -22,14 +22,15 @@ HTML GDrive PDF Merge is a browser-based PDF merger designed for Google Slides w
 - If no saved URL list exists, default URLs are loaded from `url_list.txt`.
 - PWA support with service worker and basic offline asset caching.
 
-## Current Flow (Important)
+## How to Use (Quick Start)
 
-- This project currently **does not directly call Google Drive API** from the frontend.
-- The project itself **does not implement a Google OAuth authorization flow**.
-- In URL mode, the app calls your GAS proxy endpoint with `?url=<slides_export_pdf_url>`.
-- The proxy is expected to return JSON like:
-  - `success: true|false`
-  - `base64: "<pdf base64 data>"`
+- Choose a mode:
+  - Use **URL Auto Merge (Experimental)** if you want to merge from links.
+  - Use **Local PDF Merge (Recommended)** if you already have PDF files.
+- In URL mode, paste Google Slides URLs (one per line), confirm your proxy URL, then click **Auto Download and Merge**.
+- If URL mode fails, use the generated direct download links, download the PDFs manually, and switch to local mode.
+- In local mode, drag and drop or select multiple PDFs, check the order, then click **Start Local Merge**.
+- Adjust output filename and page-trimming rules as needed, then download the merged result.
 
 ## Access Limitations
 
