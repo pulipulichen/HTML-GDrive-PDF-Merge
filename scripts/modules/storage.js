@@ -2,6 +2,7 @@
 export const restorePersistedInputs = ({
     outFilename,
     proxyUrlInput,
+    parallelDownloadsInput,
     urlsInput
 }) => {
     const savedFilename = localStorage.getItem('pdfMerger_filename');
@@ -12,6 +13,11 @@ export const restorePersistedInputs = ({
     const savedProxy = localStorage.getItem('pdfMerger_proxy');
     if (savedProxy) {
         proxyUrlInput.value = savedProxy;
+    }
+
+    const savedParallelDownloads = parseInt(localStorage.getItem('pdfMerger_parallelDownloads'), 10);
+    if (!Number.isNaN(savedParallelDownloads) && savedParallelDownloads >= 1) {
+        parallelDownloadsInput.value = savedParallelDownloads;
     }
 
     const savedUrls = localStorage.getItem('pdfMerger_urls');
@@ -63,7 +69,8 @@ export const loadDefaultUrlsFromFile = async ({
 
 export const bindPersistedInputs = ({
     outFilename,
-    proxyUrlInput
+    proxyUrlInput,
+    parallelDownloadsInput
 }) => {
     outFilename.addEventListener('input', (event) => {
         localStorage.setItem('pdfMerger_filename', event.target.value);
@@ -71,5 +78,9 @@ export const bindPersistedInputs = ({
 
     proxyUrlInput.addEventListener('input', (event) => {
         localStorage.setItem('pdfMerger_proxy', event.target.value);
+    });
+
+    parallelDownloadsInput.addEventListener('input', (event) => {
+        localStorage.setItem('pdfMerger_parallelDownloads', event.target.value);
     });
 };

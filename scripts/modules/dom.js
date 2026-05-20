@@ -7,6 +7,7 @@ export const getDomElements = () => ({
     panelLocalInput: document.getElementById('panel-local-input'),
     logSection: document.getElementById('log-section'),
     proxyUrlInput: document.getElementById('proxy-url'),
+    parallelDownloadsInput: document.getElementById('parallel-downloads'),
     urlsInput: document.getElementById('urls-input'),
     directLinksList: document.getElementById('direct-links-list'),
     btnProcessUrl: document.getElementById('btn-process-url'),

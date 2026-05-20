@@ -1,4 +1,6 @@
 /* jshint esversion: 11 */
+const DEFAULT_PARALLEL_DOWNLOADS = 3;
+
 const decodeBase64Pdf = (base64Data) => {
     const binaryString = window.atob(base64Data);
     const len = binaryString.length;
@@ -15,6 +17,7 @@ export const createUrlMode = ({
     urlsInput,
     directLinksList,
     proxyUrlInput,
+    parallelDownloadsInput,
     btnProcessUrl,
     logSection,
     logContainer,
@@ -39,6 +42,21 @@ export const createUrlMode = ({
 
         const fileId = cleanUrl.substring(prefix.length).split('/')[0];
         return `${prefix}${fileId}/export/pdf`;
+    };
+
+    const getParallelDownloads = () => {
+        const value = parseInt(parallelDownloadsInput.value, 10);
+        if (Number.isNaN(value) || value < 1) {
+            parallelDownloadsInput.value = DEFAULT_PARALLEL_DOWNLOADS;
+            return {
+                value: DEFAULT_PARALLEL_DOWNLOADS,
+                usedDefault: true
+            };
+        }
+        return {
+            value,
+            usedDefault: false
+        };
     };
 
     const updateDirectLinks = () => {
@@ -66,6 +84,10 @@ export const createUrlMode = ({
     btnProcessUrl.addEventListener('click', async () => {
         const urls = getUrlList();
         const proxyBaseUrl = proxyUrlInput.value.trim();
+        const {
+            value: parallelDownloads,
+            usedDefault
+        } = getParallelDownloads();
 
         showLogSection({
             logSection,
@@ -87,13 +109,22 @@ export const createUrlMode = ({
             mode: 'url'
         });
 
-        const pdfBuffers = [];
+        if (usedDefault) {
+            addLog(t('errors.invalidParallelDownloads', {
+                defaultValue: DEFAULT_PARALLEL_DOWNLOADS
+            }), 'error');
+        }
+        addLog(t('log.parallelDownloadSetting', {
+            count: parallelDownloads
+        }), 'info');
+
+        const pdfBuffers = new Array(urls.length);
 
         try {
-            for (let i = 0; i < urls.length; i += 1) {
-                const pdfUrl = convertToPdfUrl(urls[i]);
+            const downloadOne = async (index) => {
+                const pdfUrl = convertToPdfUrl(urls[index]);
                 addLog(t('log.preparingDownload', {
-                    current: i + 1,
+                    current: index + 1,
                     total: urls.length,
                     pdfUrl
                 }), 'info');
@@ -125,12 +156,25 @@ export const createUrlMode = ({
                     throw new Error(t('errors.base64Parse'));
                 }
 
-                pdfBuffers.push(buffer);
+                pdfBuffers[index] = buffer;
                 addLog(t('log.downloadSuccess', {
-                    index: i + 1,
+                    index: index + 1,
                     sizeMb: (buffer.byteLength / 1024 / 1024).toFixed(2)
                 }), 'success');
-            }
+            };
+
+            let nextIndex = 0;
+            const workerCount = Math.min(parallelDownloads, urls.length);
+            const workers = Array.from({
+                length: workerCount
+            }, async () => {
+                while (nextIndex < urls.length) {
+                    const currentIndex = nextIndex;
+                    nextIndex += 1;
+                    await downloadOne(currentIndex);
+                }
+            });
+            await Promise.all(workers);
 
             await mergePdfBuffers(pdfBuffers);
         } catch (error) {

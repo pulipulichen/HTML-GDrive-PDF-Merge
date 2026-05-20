@@ -47,6 +47,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     } = restorePersistedInputs({
         outFilename: dom.outFilename,
         proxyUrlInput: dom.proxyUrlInput,
+        parallelDownloadsInput: dom.parallelDownloadsInput,
         urlsInput: dom.urlsInput
     });
 
@@ -57,7 +58,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     bindPersistedInputs({
         outFilename: dom.outFilename,
-        proxyUrlInput: dom.proxyUrlInput
+        proxyUrlInput: dom.proxyUrlInput,
+        parallelDownloadsInput: dom.parallelDownloadsInput
     });
 
     const {
@@ -121,6 +123,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         urlsInput: dom.urlsInput,
         directLinksList: dom.directLinksList,
         proxyUrlInput: dom.proxyUrlInput,
+        parallelDownloadsInput: dom.parallelDownloadsInput,
         btnProcessUrl: dom.btnProcessUrl,
         logSection: dom.logSection,
         logContainer: dom.logContainer,

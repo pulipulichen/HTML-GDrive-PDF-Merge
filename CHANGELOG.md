@@ -26,3 +26,8 @@ All notable changes to this project will be documented in this file.
 - Add bidirectional language switch links in both `README.md` and `README_zh_tw.md`.
 - Expand both README files with a dedicated GAS proxy setup section, including deployment steps, authorization flow, and script URL format example.
 - Add the public Google Drive demo folder link to both README Demo sections for shared sample slide files.
+- Refactor the app for bilingual i18n support (English and Traditional Chinese) with browser-language detection, user-selectable language switching, and persisted language preference in localStorage.
+- Split translation resources into dedicated locale files under `scripts/modules/i18n/` (`en.js` and `zh-TW.js`) and keep `i18n.js` focused on runtime language orchestration.
+- Localize dynamic runtime content across URL/local processing flows, logs, error messages, and metadata updates (`title`, `meta description`, and `html[lang]`) to stay consistent with selected language.
+- Strengthen Playwright E2E coverage for i18n behavior, including initial localized rendering, manual language switch, and persistence after reload.
+- Adjust Dockerized Playwright output handling to avoid report artifact path conflicts and keep test outputs stable in container runs.

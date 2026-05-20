@@ -15,11 +15,6 @@ const assertLocalizedHeader = async (page, lang) => {
 test('page loads with localized UI', async ({ page }) => {
   test.setTimeout(180000);
 
-  // Ensure language persistence does not affect this scenario.
-  await page.addInitScript(() => {
-    localStorage.removeItem('pdfMerger_language');
-  });
-
   // Capture browser console errors from initial load.
   const consoleErrors = [];
   page.on('console', msg => {
@@ -51,14 +46,16 @@ test('page loads with localized UI', async ({ page }) => {
 test('manual language selection persists after reload', async ({ page }) => {
   test.setTimeout(180000);
 
-  await page.addInitScript(() => {
-    localStorage.removeItem('pdfMerger_language');
-  });
-
   await page.goto('http://localhost:8080', {
     waitUntil: 'domcontentloaded',
     timeout: 120000,
   });
+
+  // Start from a clean persisted-language state.
+  await page.evaluate(() => {
+    localStorage.removeItem('pdfMerger_language');
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
 
   const languageSelect = page.locator('#language-select');
   await languageSelect.selectOption('zh-TW');
