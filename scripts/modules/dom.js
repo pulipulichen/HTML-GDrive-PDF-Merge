@@ -1,5 +1,6 @@
 /* jshint esversion: 11 */
 export const getDomElements = () => ({
+    languageSelect: document.getElementById('language-select'),
     tabUrl: document.getElementById('tab-url'),
     tabLocal: document.getElementById('tab-local'),
     panelUrlInput: document.getElementById('panel-url-input'),

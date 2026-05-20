@@ -1,8 +1,14 @@
 /* jshint esversion: 11 */
 export const createLogger = ({
     logContainer,
-    btnClearLogs
+    btnClearLogs,
+    t,
+    onLanguageChanged
 }) => {
+    const translate = t || ((key) => key);
+    const handleLanguageChanged = onLanguageChanged || (() => {});
+    const getWaitingMarkup = () => `<div class="text-gray-500 italic text-center mt-8">${translate('log.waiting')}</div>`;
+
     const addLog = (msg, type = 'info') => {
         if (logContainer.querySelector('.italic')) {
             logContainer.innerHTML = '';
@@ -24,11 +30,16 @@ export const createLogger = ({
     };
 
     const clearLogs = () => {
-        logContainer.innerHTML = '<div class="text-gray-500 italic text-center mt-8">等待執行...</div>';
+        logContainer.innerHTML = getWaitingMarkup();
         btnClearLogs.classList.add('hidden-panel');
     };
 
     btnClearLogs.addEventListener('click', clearLogs);
+    handleLanguageChanged(() => {
+        if (logContainer.querySelector('.italic')) {
+            logContainer.innerHTML = getWaitingMarkup();
+        }
+    });
 
     return {
         addLog,

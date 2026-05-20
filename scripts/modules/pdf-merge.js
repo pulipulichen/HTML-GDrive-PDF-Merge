@@ -35,10 +35,11 @@ export const createPdfMerger = ({
     PDFDocument,
     addLog,
     outFilename,
-    getRules
+    getRules,
+    t
 }) => {
     const mergePdfBuffers = async (pdfDataArray) => {
-        addLog('初始化合併程序...', 'info');
+        addLog(t('log.initMerge'), 'info');
         const mergedPdf = await PDFDocument.create();
         const {
             rFirst,
@@ -48,7 +49,9 @@ export const createPdfMerger = ({
 
         for (let i = 0; i < pdfDataArray.length; i += 1) {
             try {
-                addLog(`正在讀取第 ${i + 1} 份 PDF 檔案結構...`, 'info');
+                addLog(t('log.readingPdfStructure', {
+                    index: i + 1
+                }), 'info');
                 const pdfDoc = await PDFDocument.load(pdfDataArray[i]);
                 const totalPages = pdfDoc.getPageCount();
 
@@ -58,24 +61,31 @@ export const createPdfMerger = ({
                 if (pdfDataArray.length === 1) currentRule = rFirst;
 
                 const pageIndices = getPagesToKeep(totalPages, currentRule);
-                const pageRangeText = pageIndices.length > 0
-                    ? `${pageIndices[0]} 到 ${pageIndices[pageIndices.length - 1]}`
-                    : '無';
-                addLog(`第 ${i + 1} 份 PDF 共 ${totalPages} 頁，計畫保留索引: ${pageRangeText}`, 'info');
+                const pageRangeText = (pageIndices.length > 0) ?
+                    `${pageIndices[0]} ${t('common.rangeSeparator')} ${pageIndices[pageIndices.length - 1]}` :
+                    t('common.none');
+                addLog(t('log.keepPagesPlan', {
+                    index: i + 1,
+                    totalPages,
+                    pageRangeText
+                }), 'info');
 
                 if (pageIndices.length > 0) {
                     const copiedPages = await mergedPdf.copyPages(pdfDoc, pageIndices);
                     copiedPages.forEach((page) => mergedPdf.addPage(page));
                 }
             } catch (error) {
-                addLog(`處理第 ${i + 1} 份 PDF 時發生錯誤: ${error.message}`, 'error');
+                addLog(t('errors.processingPdf', {
+                    index: i + 1,
+                    message: error.message
+                }), 'error');
                 throw error;
             }
         }
 
-        addLog('正在生成最終 PDF 檔案...', 'info');
+        addLog(t('log.generatingFinalPdf'), 'info');
         const mergedPdfBytes = await mergedPdf.save();
-        addLog('✅ 合併完成！正在觸發下載...', 'success');
+        addLog(`✅ ${t('log.mergeDoneDownload')}`, 'success');
         downloadBlob(mergedPdfBytes, outFilename.value);
     };
 

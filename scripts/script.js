@@ -24,12 +24,18 @@ import {
 import {
     createLocalMode
 } from './modules/local-mode.js';
+import {
+    createI18n
+} from './modules/i18n.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
     const {
         PDFDocument
     } = PDFLib;
     const dom = getDomElements();
+    const i18n = createI18n({
+        languageSelect: dom.languageSelect
+    });
 
     const appState = {
         currentMode: 'url',
@@ -58,7 +64,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         addLog
     } = createLogger({
         logContainer: dom.logContainer,
-        btnClearLogs: dom.btnClearLogs
+        btnClearLogs: dom.btnClearLogs,
+        t: i18n.t,
+        onLanguageChanged: i18n.onLanguageChanged
     });
 
     setupTabSwitching({
@@ -105,7 +113,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         PDFDocument,
         addLog,
         outFilename: dom.outFilename,
-        getRules
+        getRules,
+        t: i18n.t
     });
 
     createUrlMode({
@@ -118,7 +127,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         addLog,
         showLogSection,
         toggleProcessingState,
-        mergePdfBuffers
+        mergePdfBuffers,
+        t: i18n.t,
+        onLanguageChanged: i18n.onLanguageChanged
     });
 
     createLocalMode({
@@ -133,6 +144,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         addLog,
         showLogSection,
         toggleProcessingState,
-        mergePdfBuffers
+        mergePdfBuffers,
+        t: i18n.t
     });
 });

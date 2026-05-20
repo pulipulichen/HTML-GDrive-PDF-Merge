@@ -1,16 +1,26 @@
 /* jshint esversion: 8 */
 import { test, expect } from '@playwright/test';
 
-test('頁面載入測試', async ({ page }) => {
+const assertLocalizedHeader = async (page, lang) => {
+  if (lang === 'zh-TW') {
+    await expect(page).toHaveTitle(/Google Slides PDF 合併器/i, { timeout: 60000 });
+    await expect(page.locator('h1')).toHaveText(/Google Slides PDF 合併器/i);
+    return;
+  }
+
+  await expect(page).toHaveTitle(/Google Slides PDF Merger/i, { timeout: 60000 });
+  await expect(page.locator('h1')).toHaveText(/Google Slides PDF Merger/i);
+};
+
+test('page loads with localized UI', async ({ page }) => {
   test.setTimeout(180000);
 
-  // 1. 導航到應用程式
-  await page.goto('http://localhost:8080', {
-    waitUntil: 'domcontentloaded',
-    timeout: 120000,
+  // Ensure language persistence does not affect this scenario.
+  await page.addInitScript(() => {
+    localStorage.removeItem('pdfMerger_language');
   });
 
-  // 2. 設置控制台錯誤追蹤
+  // Capture browser console errors from initial load.
   const consoleErrors = [];
   page.on('console', msg => {
     if (msg.type() === 'error') {
@@ -18,13 +28,48 @@ test('頁面載入測試', async ({ page }) => {
     }
   });
 
-  // 3. 執行操作 (可以根據 index.html 的內容增加更多測試)
-  await expect(page).toHaveTitle(/Google Slides PDF 合併器/i, { timeout: 60000 });
+  // Navigate to the app.
+  await page.goto('http://localhost:8080', {
+    waitUntil: 'domcontentloaded',
+    timeout: 120000,
+  });
 
-  // 4. 斷言 - 檢查是否有主要的 UI 元素 (假設有一個標題或特定 ID)
-  // await expect(page.locator('h1')).toBeVisible();
+  // Validate language picker and localized title/header.
+  const languageSelect = page.locator('#language-select');
+  await expect(languageSelect).toBeVisible();
 
-  // 5. 最終檢查
+  const htmlLang = await page.locator('html').getAttribute('lang');
+  expect(['en', 'zh-TW']).toContain(htmlLang);
+  await expect(languageSelect).toHaveValue(htmlLang);
+  await assertLocalizedHeader(page, htmlLang);
+
+  // Final checks.
   await page.waitForLoadState('networkidle', { timeout: 120000 });
   expect(consoleErrors).toHaveLength(0);
+});
+
+test('manual language selection persists after reload', async ({ page }) => {
+  test.setTimeout(180000);
+
+  await page.addInitScript(() => {
+    localStorage.removeItem('pdfMerger_language');
+  });
+
+  await page.goto('http://localhost:8080', {
+    waitUntil: 'domcontentloaded',
+    timeout: 120000,
+  });
+
+  const languageSelect = page.locator('#language-select');
+  await languageSelect.selectOption('zh-TW');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
+  await assertLocalizedHeader(page, 'zh-TW');
+
+  const savedLangAfterSwitch = await page.evaluate(() => localStorage.getItem('pdfMerger_language'));
+  expect(savedLangAfterSwitch).toBe('zh-TW');
+
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(languageSelect).toHaveValue('zh-TW');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW');
+  await assertLocalizedHeader(page, 'zh-TW');
 });

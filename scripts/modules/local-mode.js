@@ -11,9 +11,16 @@ export const createLocalMode = ({
     addLog,
     showLogSection,
     toggleProcessingState,
-    mergePdfBuffers
+    mergePdfBuffers,
+    t
 }) => {
     let localFilesArray = [];
+    const readFileAsArrayBuffer = (file) => new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (event) => resolve(event.target.result);
+        reader.onerror = () => reject(new Error(t('errors.fileReadFailed')));
+        reader.readAsArrayBuffer(file);
+    });
 
     const updateFileListUI = () => {
         fileList.innerHTML = '';
@@ -77,21 +84,19 @@ export const createLocalMode = ({
 
             for (let i = 0; i < localFilesArray.length; i += 1) {
                 const file = localFilesArray[i];
-                addLog(`載入檔案 (${i + 1}/${localFilesArray.length}): ${file.name}`, 'info');
-
-                const buffer = await new Promise((resolve, reject) => {
-                    const reader = new FileReader();
-                    reader.onload = (event) => resolve(event.target.result);
-                    reader.onerror = () => reject(new Error('檔案讀取失敗'));
-                    reader.readAsArrayBuffer(file);
-                });
+                addLog(t('log.loadingFile', {
+                    current: i + 1,
+                    total: localFilesArray.length,
+                    fileName: file.name
+                }), 'info');
+                const buffer = await readFileAsArrayBuffer(file);
 
                 pdfBuffers.push(buffer);
             }
 
             await mergePdfBuffers(pdfBuffers);
         } catch (error) {
-            addLog(`❌ 處理本地檔案時發生錯誤: ${error.message}`, 'error');
+            addLog(`❌ ${t('errors.localProcessFailed', { message: error.message })}`, 'error');
         } finally {
             toggleProcessingState({
                 processing: false,

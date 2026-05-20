@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Google Slides PDF 合併器 (原生JS版)</title>
+    <title>Google Slides PDF Merger (Vanilla JS)</title>
     <meta name="theme-color" content="#2563eb">
-    <meta name="description" content="將 Google Drive 的投影片匯出並合併為單個 PDF 文件。">
+    <meta name="description" content="Export Google Slides and merge them into a single PDF file.">
     
     <!-- PWA -->
     <link rel="manifest" href="manifest.json">
@@ -22,13 +22,20 @@
     <!-- 將 max-w-4xl 放大為 w-full max-w-[95vw] 搭配 xl:max-w-[1400px] 變成超寬單欄版型 -->
     <div class="w-full max-w-[95vw] xl:max-w-[1400px] mx-auto p-4 md:p-8 min-h-screen flex flex-col gap-6">
         <!-- Header -->
-        <header class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between">
+        <header class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between gap-4">
             <div>
-                <h1 class="text-2xl font-bold text-gray-800">Google Slides PDF 合併器</h1>
-                <p class="text-sm text-gray-500 mt-1">純原生 HTML/JS 版本 - 超寬版・直覺操作</p>
+                <h1 class="text-2xl font-bold text-gray-800" data-i18n="header.title">Google Slides PDF Merger</h1>
+                <p class="text-sm text-gray-500 mt-1" data-i18n="header.subtitle">Vanilla HTML/JS version - Wide layout and intuitive operation.</p>
             </div>
-            <div class="hidden sm:block text-blue-500">
-                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h2"/><path d="M8 17h2"/><path d="M14 13h2"/><path d="M14 17h2"/></svg>
+            <div class="flex items-center gap-3">
+                <label for="language-select" class="text-sm text-gray-600 whitespace-nowrap" data-i18n="language.label">Language</label>
+                <select id="language-select" class="px-2 py-1 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="en">English</option>
+                    <option value="zh-TW">繁體中文</option>
+                </select>
+                <div class="hidden sm:block text-blue-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h2"/><path d="M8 17h2"/><path d="M14 13h2"/><path d="M14 17h2"/></svg>
+                </div>
             </div>
         </header>
 
@@ -37,30 +44,31 @@
             <!-- Tab 切換 -->
             <div class="flex space-x-1 bg-gray-100 p-1 rounded-xl mb-5">
                 <button id="tab-url" class="flex-1 py-2 text-sm font-medium rounded-lg transition-colors bg-white text-blue-600 shadow">
-                    網址自動合併 (實驗性)
+                    <span data-i18n="tab.url">Auto Merge via URLs (Experimental)</span>
                 </button>
                 <button id="tab-local" class="flex-1 py-2 text-sm font-medium rounded-lg transition-colors text-gray-500 hover:text-gray-700">
-                    本地檔案合併 (推薦)
+                    <span data-i18n="tab.local">Local File Merge (Recommended)</span>
                 </button>
             </div>
 
             <!-- 模式 1: 網址輸入區 -->
             <div id="panel-url-input" class="space-y-4">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Google Slides 網址清單 (一行一個)</label>
-                    <textarea id="urls-input" class="w-full h-40 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 custom-scrollbar text-sm" placeholder="https://docs.google.com/presentation/d/.../edit"></textarea>
+                    <label class="block text-sm font-medium text-gray-700 mb-2" data-i18n="url.listLabel">Google Slides URL list (one per line)</label>
+                    <textarea id="urls-input" class="w-full h-40 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 custom-scrollbar text-sm" data-i18n-placeholder="placeholders.urlsInput" placeholder="https://docs.google.com/presentation/d/.../edit"></textarea>
                 </div>
                 
                 <!-- 從下方移上來的按鈕與提示 -->
                 <div class="bg-blue-50 border border-blue-100 text-blue-800 text-xs p-3 rounded-lg leading-relaxed mb-4">
-                    <strong>注意：</strong>請確保下方設定區的 GAS Proxy 網址已填寫。自動下載可能因權限失敗，若無反應，請點擊下方連結手動下載後切換到「本地檔案合併」。
+                    <strong data-i18n="url.noticeStrong">Note:</strong>
+                    <span data-i18n="url.noticeBody">Please ensure the GAS Proxy URL in the settings section below is filled in. Auto download may fail due to permissions. If nothing happens, click the links below to download manually and switch to Local File Merge.</span>
                 </div>
                 <button id="btn-process-url" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-xl transition flex justify-center items-center gap-2 shadow-sm">
-                    <span id="btn-text-url">自動下載並合併</span>
+                    <span id="btn-text-url" data-i18n="buttons.processUrl">Auto Download and Merge</span>
                     <span id="loader-url" class="loader hidden-panel"></span>
                 </button>
                 <div class="pt-4 mt-2 border-t border-gray-100">
-                    <p class="text-sm text-gray-500 mb-2">如果自動下載失敗，點擊這裡手動下載 PDF：</p>
+                    <p class="text-sm text-gray-500 mb-2" data-i18n="url.manualTitle">If auto download fails, click here to download PDF manually:</p>
                     <ul id="direct-links-list" class="text-xs space-y-1">
                         <!-- 連結由 JS 動態產生 -->
                     </ul>
@@ -73,12 +81,14 @@
                     <input type="file" id="file-input" multiple accept="application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
                     <div class="flex flex-col items-center pointer-events-none">
                         <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="12" y2="12"/><line x1="15" y1="15" x2="12" y2="12"/></svg>
-                        <p class="text-gray-600 font-medium">點擊或拖曳 PDF 檔案至此</p>
-                        <p class="text-gray-400 text-sm mt-1">請依照要合併的順序選取多個檔案</p>
+                        <p class="text-gray-600 font-medium" data-i18n="local.dropTitle">Click or drag PDF files here</p>
+                        <p class="text-gray-400 text-sm mt-1" data-i18n="local.dropSubtitle">Select multiple files in the order you want to merge</p>
                     </div>
                 </div>
                 <div id="file-list-container" class="bg-gray-50 p-3 rounded-lg hidden-panel">
-                    <h4 class="text-xs font-semibold text-gray-500 mb-2 uppercase">已選取檔案 (<span id="file-count">0</span>)：</h4>
+                    <h4 class="text-xs font-semibold text-gray-500 mb-2 uppercase">
+                        <span data-i18n="local.selectedPrefix">Selected files (</span><span id="file-count">0</span><span data-i18n="local.selectedSuffix">):</span>
+                    </h4>
                     <ul id="file-list" class="text-sm space-y-1 text-gray-700">
                         <!-- 檔案列表由 JS 產生 -->
                     </ul>
@@ -86,7 +96,7 @@
                 
                 <!-- 從下方移上來的按鈕 -->
                 <button id="btn-process-local" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-xl transition flex justify-center items-center gap-2 shadow-sm opacity-50 cursor-not-allowed" disabled>
-                    <span id="btn-text-local">開始合併本地檔案</span>
+                    <span id="btn-text-local" data-i18n="buttons.processLocal">Start Local Merge</span>
                     <span id="loader-local" class="loader hidden-panel"></span>
                 </button>
             </div>
@@ -96,61 +106,61 @@
         <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col gap-6">
             <h2 class="text-lg font-semibold text-gray-700 flex items-center gap-2">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                合併與輸出設定
+                <span data-i18n="settings.title">Merge and Output Settings</span>
             </h2>
             
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">輸出檔名</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2" data-i18n="settings.outFilename">Output filename</label>
                     <input type="text" id="out-filename" value="merged_pdf_demo.pdf" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">
-                        GAS Proxy 網址 (網址合併模式專用)
-                        <a href="https://docs.google.com/spreadsheets/d/1Wh2I38tHCuK2xgg9a1cinu6IcXcFB1dmZTOGAjpMK3E/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer" class="text-blue-500 hover:text-blue-600 hover:underline ml-1 font-normal text-xs">(說明)</a>
+                        <span data-i18n="settings.proxyUrl">GAS Proxy URL (URL merge mode only)</span>
+                        <a href="https://docs.google.com/spreadsheets/d/1Wh2I38tHCuK2xgg9a1cinu6IcXcFB1dmZTOGAjpMK3E/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer" class="text-blue-500 hover:text-blue-600 hover:underline ml-1 font-normal text-xs">(<span data-i18n="settings.proxyHelp">Guide</span>)</a>
                     </label>
-                    <input type="text" id="proxy-url" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="https://script.google.com/macros/s/.../exec" />
+                    <input type="text" id="proxy-url" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" data-i18n-placeholder="placeholders.proxyUrl" placeholder="https://script.google.com/macros/s/.../exec" />
                 </div>
             </div>
 
             <div class="pt-4 border-t border-gray-100">
-                <label class="block text-sm font-bold text-gray-700 mb-4">PDF 頁面裁切規則</label>
+                <label class="block text-sm font-bold text-gray-700 mb-4" data-i18n="settings.cropRules">PDF page trim rules</label>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
-                        <label class="block text-sm font-bold text-gray-700 mb-3">第一份 PDF</label>
+                        <label class="block text-sm font-bold text-gray-700 mb-3" data-i18n="settings.firstPdf">First PDF</label>
                         <div class="flex gap-4">
                             <div class="flex-1">
-                                <span class="text-xs text-gray-500">起始頁 (0-based)</span>
+                                <span class="text-xs text-gray-500" data-i18n="settings.startPageZero">Start page (0-based)</span>
                                 <input type="number" id="first-start" value="0" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
                             </div>
                             <div class="flex-1">
-                                <span class="text-xs text-gray-500">結尾偏移 (如 -2)</span>
+                                <span class="text-xs text-gray-500" data-i18n="settings.endOffset">End offset (e.g. -2)</span>
                                 <input type="number" id="first-end" value="-2" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
                             </div>
                         </div>
                     </div>
                     <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
-                        <label class="block text-sm font-bold text-gray-700 mb-3">中間 PDF</label>
+                        <label class="block text-sm font-bold text-gray-700 mb-3" data-i18n="settings.middlePdf">Middle PDFs</label>
                         <div class="flex gap-4">
                             <div class="flex-1">
-                                <span class="text-xs text-gray-500">起始頁</span>
+                                <span class="text-xs text-gray-500" data-i18n="settings.startPage">Start page</span>
                                 <input type="number" id="mid-start" value="1" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
                             </div>
                             <div class="flex-1">
-                                <span class="text-xs text-gray-500">結尾偏移</span>
+                                <span class="text-xs text-gray-500" data-i18n="settings.endOffsetShort">End offset</span>
                                 <input type="number" id="mid-end" value="-2" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
                             </div>
                         </div>
                     </div>
                     <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
-                        <label class="block text-sm font-bold text-gray-700 mb-3">最後一份 PDF</label>
+                        <label class="block text-sm font-bold text-gray-700 mb-3" data-i18n="settings.lastPdf">Last PDF</label>
                         <div class="flex gap-4">
                             <div class="flex-1">
-                                <span class="text-xs text-gray-500">起始頁</span>
+                                <span class="text-xs text-gray-500" data-i18n="settings.startPage">Start page</span>
                                 <input type="number" id="last-start" value="1" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
                             </div>
                             <div class="flex-1">
-                                <span class="text-xs text-gray-500">結尾偏移</span>
+                                <span class="text-xs text-gray-500" data-i18n="settings.endOffsetShort">End offset</span>
                                 <input type="number" id="last-end" value="0" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
                             </div>
                         </div>
@@ -164,12 +174,12 @@
             <div class="bg-gray-800 px-4 py-2 flex items-center justify-between border-b border-gray-700">
                 <span class="text-gray-300 text-sm font-mono flex items-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-                    執行日誌
+                    <span data-i18n="log.title">Execution Log</span>
                 </span>
-                <button id="btn-clear-logs" class="text-gray-400 hover:text-white text-xs hidden-panel">清除</button>
+                <button id="btn-clear-logs" class="text-gray-400 hover:text-white text-xs hidden-panel" data-i18n="buttons.clear">Clear</button>
             </div>
             <div id="log-container" class="p-4 overflow-y-auto custom-scrollbar flex-1 font-mono text-sm text-gray-300 space-y-1">
-                <div class="text-gray-500 italic text-center mt-8">等待執行...</div>
+                <div class="text-gray-500 italic text-center mt-8" data-i18n="log.waiting">Waiting to run...</div>
             </div>
         </div>
     </div>
