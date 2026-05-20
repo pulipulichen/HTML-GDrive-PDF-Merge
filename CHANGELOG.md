@@ -14,3 +14,4 @@ All notable changes to this project will be documented in this file.
 - Update startup behavior to load URLs from `url_list.txt` when `pdfMerger_urls` is not present in localStorage.
 - Change the default output filename to `merged_pdf_demo.pdf`.
 - Replace remote `pdf-lib` CDN usage with a locally vendored `scripts/vendor/pdf-lib.min.js` and update service worker cache entries/version for offline-friendly loading.
+- Refactor URL input bootstrap flow so persisted values are restored first, then fallback defaults are loaded asynchronously from `url_list.txt` only when needed.
