@@ -71,6 +71,21 @@ https://docs.google.com/presentation/d/1xIMxh418MtCIml-vxugIg4qpd-_sCBlJmdKm578s
 https://docs.google.com/presentation/d/1If7clMkpAt_Ysi9cmxhXp8iRKogl84AVV_J-Ktwcgdo/edit?usp=sharing
 https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS1eg/edit?usp=sharing</textarea>
                 </div>
+                
+                <!-- 從下方移上來的按鈕與提示 -->
+                <div class="bg-blue-50 border border-blue-100 text-blue-800 text-xs p-3 rounded-lg leading-relaxed mb-4">
+                    <strong>注意：</strong>請確保下方設定區的 GAS Proxy 網址已填寫。自動下載可能因權限失敗，若無反應，請點擊下方連結手動下載後切換到「本地檔案合併」。
+                </div>
+                <button id="btn-process-url" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-xl transition flex justify-center items-center gap-2 shadow-sm">
+                    <span id="btn-text-url">自動下載並合併</span>
+                    <span id="loader-url" class="loader hidden-panel"></span>
+                </button>
+                <div class="pt-4 mt-2 border-t border-gray-100">
+                    <p class="text-sm text-gray-500 mb-2">如果自動下載失敗，點擊這裡手動下載 PDF：</p>
+                    <ul id="direct-links-list" class="text-xs space-y-1">
+                        <!-- 連結由 JS 動態產生 -->
+                    </ul>
+                </div>
             </div>
 
             <!-- 模式 2: 本地檔案輸入區 -->
@@ -89,6 +104,12 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
                         <!-- 檔案列表由 JS 產生 -->
                     </ul>
                 </div>
+                
+                <!-- 從下方移上來的按鈕 -->
+                <button id="btn-process-local" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-xl transition flex justify-center items-center gap-2 shadow-sm opacity-50 cursor-not-allowed" disabled>
+                    <span id="btn-text-local">開始合併本地檔案</span>
+                    <span id="loader-local" class="loader hidden-panel"></span>
+                </button>
             </div>
         </div>
 
@@ -105,7 +126,10 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
                     <input type="text" id="out-filename" value="迎戰AI時代：學術研究的知識獲取與學術倫理挑戰" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 </div>
                 <div>
-                    <label class="block text-sm font-medium text-gray-700 mb-2">GAS Proxy 網址 (網址合併模式專用)</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        GAS Proxy 網址 (網址合併模式專用)
+                        <a href="https://docs.google.com/spreadsheets/d/1Wh2I38tHCuK2xgg9a1cinu6IcXcFB1dmZTOGAjpMK3E/edit?gid=0#gid=0" target="_blank" rel="noopener noreferrer" class="text-blue-500 hover:text-blue-600 hover:underline ml-1 font-normal text-xs">(說明)</a>
+                    </label>
                     <input type="text" id="proxy-url" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="https://script.google.com/macros/s/.../exec" />
                 </div>
             </div>
@@ -156,37 +180,8 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
             </div>
         </div>
 
-        <!-- 3. 執行操作區 -->
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
-            <div id="panel-url-action">
-                <div class="bg-blue-50 border border-blue-100 text-blue-800 text-xs p-3 rounded-lg leading-relaxed mb-4">
-                    <strong>注意：</strong>由於瀏覽器 CORS 限制，自動下載可能失敗。若無反應或失敗，請點擊下方「手動下載」連結，再切換到「本地檔案合併」。
-                </div>
-                <button id="btn-process-url" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-xl transition flex justify-center items-center gap-2 shadow-sm">
-                    <span id="btn-text-url">自動下載並合併</span>
-                    <span id="loader-url" class="loader hidden-panel"></span>
-                </button>
-                <div class="pt-4 mt-4 border-t border-gray-100">
-                    <p class="text-sm text-gray-500 mb-2">如果自動下載失敗，點擊這裡手動下載 PDF：</p>
-                    <ul id="direct-links-list" class="text-xs space-y-1">
-                        <!-- 連結由 JS 動態產生 -->
-                    </ul>
-                </div>
-            </div>
-
-            <div id="panel-local-action" class="hidden-panel">
-                <div class="bg-green-50 border border-green-100 text-green-800 text-xs p-3 rounded-lg leading-relaxed mb-4">
-                    <strong>100% 成功率保證：</strong>將下載好的 PDF 檔案按照合併順序選取（或拖曳）到上方，程式將依照設定自動裁切與合併。
-                </div>
-                <button id="btn-process-local" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-xl transition flex justify-center items-center gap-2 shadow-sm opacity-50 cursor-not-allowed" disabled>
-                    <span id="btn-text-local">開始合併本地檔案</span>
-                    <span id="loader-local" class="loader hidden-panel"></span>
-                </button>
-            </div>
-        </div>
-
-        <!-- 4. 日誌控制台 -->
-        <div class="bg-gray-900 rounded-2xl shadow-sm border border-gray-800 overflow-hidden flex flex-col h-64">
+        <!-- 3. 日誌控制台 (預設隱藏，點擊執行後顯示) -->
+        <div id="log-section" class="bg-gray-900 rounded-2xl shadow-sm border border-gray-800 overflow-hidden flex flex-col h-64 hidden-panel">
             <div class="bg-gray-800 px-4 py-2 flex items-center justify-between border-b border-gray-700">
                 <span class="text-gray-300 text-sm font-mono flex items-center gap-2">
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
@@ -214,11 +209,9 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
             const tabUrl = document.getElementById('tab-url');
             const tabLocal = document.getElementById('tab-local');
             
-            // 將原本的 panel 拆分為 input 和 action 兩塊以便中間安插設定區
             const panelUrlInput = document.getElementById('panel-url-input');
-            const panelUrlAction = document.getElementById('panel-url-action');
             const panelLocalInput = document.getElementById('panel-local-input');
-            const panelLocalAction = document.getElementById('panel-local-action');
+            const logSection = document.getElementById('log-section');
             
             const proxyUrlInput = document.getElementById('proxy-url');
             const urlsInput = document.getElementById('urls-input');
@@ -302,9 +295,7 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
                 tabLocal.className = "flex-1 py-2 text-sm font-medium rounded-lg transition-colors text-gray-500 hover:text-gray-700";
                 
                 panelUrlInput.classList.remove('hidden-panel');
-                panelUrlAction.classList.remove('hidden-panel');
                 panelLocalInput.classList.add('hidden-panel');
-                panelLocalAction.classList.add('hidden-panel');
             });
 
             tabLocal.addEventListener('click', () => {
@@ -314,9 +305,7 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
                 tabUrl.className = "flex-1 py-2 text-sm font-medium rounded-lg transition-colors text-gray-500 hover:text-gray-700";
                 
                 panelLocalInput.classList.remove('hidden-panel');
-                panelLocalAction.classList.remove('hidden-panel');
                 panelUrlInput.classList.add('hidden-panel');
-                panelUrlAction.classList.add('hidden-panel');
             });
 
             // --- 網址工具函數 ---
@@ -497,17 +486,21 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
                 const urls = getUrlList();
                 const proxyBaseUrl = proxyUrlInput.value.trim();
 
+                // 顯示日誌區塊並平滑捲動
+                logSection.classList.remove('hidden-panel');
+                setTimeout(() => logSection.scrollIntoView({ behavior: 'smooth', block: 'end' }), 100);
+                logContainer.innerHTML = '';
+
                 if (urls.length === 0) {
                     addLog("請輸入至少一個網址", 'error');
                     return;
                 }
                 
                 if (!proxyBaseUrl) {
-                    addLog("請輸入 GAS Proxy 網址", 'error');
+                    addLog("請在下方設定區輸入 GAS Proxy 網址", 'error');
                     return;
                 }
 
-                logContainer.innerHTML = '';
                 toggleProcessingState(true, 'url');
 
                 const pdfBuffers = [];
@@ -570,6 +563,10 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
 
             btnProcessLocal.addEventListener('click', async () => {
                 if (localFilesArray.length === 0) return;
+                
+                // 顯示日誌區塊並平滑捲動
+                logSection.classList.remove('hidden-panel');
+                setTimeout(() => logSection.scrollIntoView({ behavior: 'smooth', block: 'end' }), 100);
                 
                 logContainer.innerHTML = '';
                 toggleProcessingState(true, 'local');
