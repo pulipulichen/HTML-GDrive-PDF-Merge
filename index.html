@@ -37,163 +37,165 @@
 </head>
 <body class="text-gray-800">
 
-    <div class="max-w-4xl mx-auto p-4 md:p-8 min-h-screen flex flex-col gap-6">
+    <!-- 將 max-w-4xl 放大為 w-full max-w-[95vw] 搭配 xl:max-w-[1400px] 變成超寬單欄版型 -->
+    <div class="w-full max-w-[95vw] xl:max-w-[1400px] mx-auto p-4 md:p-8 min-h-screen flex flex-col gap-6">
         <!-- Header -->
         <header class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between">
             <div>
                 <h1 class="text-2xl font-bold text-gray-800">Google Slides PDF 合併器</h1>
-                <p class="text-sm text-gray-500 mt-1">純原生 HTML/JS 版本 - 輕量、快速、保護隱私</p>
+                <p class="text-sm text-gray-500 mt-1">純原生 HTML/JS 版本 - 超寬版・直覺操作</p>
             </div>
             <div class="hidden sm:block text-blue-500">
                 <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h2"/><path d="M8 17h2"/><path d="M14 13h2"/><path d="M14 17h2"/></svg>
             </div>
         </header>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <!-- 左側設定區 -->
-            <div class="md:col-span-1 space-y-6">
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
-                    <h2 class="text-lg font-semibold text-gray-700 mb-4 flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                        裁切與輸出設定
-                    </h2>
-                    
-                    <div class="space-y-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-600 mb-1">輸出檔名</label>
-                            <input type="text" id="out-filename" value="迎戰AI時代：學術研究的知識獲取與學術倫理挑戰" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
-                        </div>
-                        
-                        <div class="pt-2 border-t border-gray-100">
-                            <label class="block text-sm font-bold text-gray-700 mb-2">第一份 PDF</label>
-                            <div class="flex gap-2">
-                                <div class="flex-1">
-                                    <span class="text-xs text-gray-500">起始頁 (0-based)</span>
-                                    <input type="number" id="first-start" value="0" class="w-full px-2 py-1 border rounded focus:ring-blue-500 focus:border-blue-500" />
-                                </div>
-                                <div class="flex-1">
-                                    <span class="text-xs text-gray-500">結尾偏移 (如 -2)</span>
-                                    <input type="number" id="first-end" value="-2" class="w-full px-2 py-1 border rounded focus:ring-blue-500 focus:border-blue-500" />
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <div class="pt-2 border-t border-gray-100">
-                            <label class="block text-sm font-bold text-gray-700 mb-2">中間 PDF</label>
-                            <div class="flex gap-2">
-                                <div class="flex-1">
-                                    <span class="text-xs text-gray-500">起始頁</span>
-                                    <input type="number" id="mid-start" value="1" class="w-full px-2 py-1 border rounded focus:ring-blue-500 focus:border-blue-500" />
-                                </div>
-                                <div class="flex-1">
-                                    <span class="text-xs text-gray-500">結尾偏移</span>
-                                    <input type="number" id="mid-end" value="-2" class="w-full px-2 py-1 border rounded focus:ring-blue-500 focus:border-blue-500" />
-                                </div>
-                            </div>
-                        </div>
+        <!-- 1. 工作模式與檔案/網址輸入區 (最上面) -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+            <!-- Tab 切換 -->
+            <div class="flex space-x-1 bg-gray-100 p-1 rounded-xl mb-5">
+                <button id="tab-url" class="flex-1 py-2 text-sm font-medium rounded-lg transition-colors bg-white text-blue-600 shadow">
+                    網址自動合併 (實驗性)
+                </button>
+                <button id="tab-local" class="flex-1 py-2 text-sm font-medium rounded-lg transition-colors text-gray-500 hover:text-gray-700">
+                    本地檔案合併 (推薦)
+                </button>
+            </div>
 
-                        <div class="pt-2 border-t border-gray-100">
-                            <label class="block text-sm font-bold text-gray-700 mb-2">最後一份 PDF</label>
-                            <div class="flex gap-2">
-                                <div class="flex-1">
-                                    <span class="text-xs text-gray-500">起始頁</span>
-                                    <input type="number" id="last-start" value="1" class="w-full px-2 py-1 border rounded focus:ring-blue-500 focus:border-blue-500" />
-                                </div>
-                                <div class="flex-1">
-                                    <span class="text-xs text-gray-500">結尾偏移</span>
-                                    <input type="number" id="last-end" value="0" class="w-full px-2 py-1 border rounded focus:ring-blue-500 focus:border-blue-500" />
-                                </div>
+            <!-- 模式 1: 網址輸入區 -->
+            <div id="panel-url-input" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Google Slides 網址清單 (一行一個)</label>
+                    <textarea id="urls-input" class="w-full h-40 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 custom-scrollbar text-sm" placeholder="https://docs.google.com/presentation/d/.../edit">https://docs.google.com/presentation/d/1B47EKXlGhlndqLgaqNmz6GfiPDt8GlAmf9EgCXvPsio/edit?usp=sharing
+https://docs.google.com/presentation/d/1xIMxh418MtCIml-vxugIg4qpd-_sCBlJmdKm578s8GE/edit?usp=sharing
+https://docs.google.com/presentation/d/1If7clMkpAt_Ysi9cmxhXp8iRKogl84AVV_J-Ktwcgdo/edit?usp=sharing
+https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS1eg/edit?usp=sharing</textarea>
+                </div>
+            </div>
+
+            <!-- 模式 2: 本地檔案輸入區 -->
+            <div id="panel-local-input" class="space-y-4 hidden-panel">
+                <div id="drop-zone" class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center bg-gray-50 hover:bg-gray-100 transition-colors relative cursor-pointer">
+                    <input type="file" id="file-input" multiple accept="application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                    <div class="flex flex-col items-center pointer-events-none">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="12" y2="12"/><line x1="15" y1="15" x2="12" y2="12"/></svg>
+                        <p class="text-gray-600 font-medium">點擊或拖曳 PDF 檔案至此</p>
+                        <p class="text-gray-400 text-sm mt-1">請依照要合併的順序選取多個檔案</p>
+                    </div>
+                </div>
+                <div id="file-list-container" class="bg-gray-50 p-3 rounded-lg hidden-panel">
+                    <h4 class="text-xs font-semibold text-gray-500 mb-2 uppercase">已選取檔案 (<span id="file-count">0</span>)：</h4>
+                    <ul id="file-list" class="text-sm space-y-1 text-gray-700">
+                        <!-- 檔案列表由 JS 產生 -->
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 合併與輸出設定區 (中間) -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex flex-col gap-6">
+            <h2 class="text-lg font-semibold text-gray-700 flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                合併與輸出設定
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">輸出檔名</label>
+                    <input type="text" id="out-filename" value="迎戰AI時代：學術研究的知識獲取與學術倫理挑戰" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">GAS Proxy 網址 (網址合併模式專用)</label>
+                    <input type="text" id="proxy-url" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="https://script.google.com/macros/s/.../exec" />
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100">
+                <label class="block text-sm font-bold text-gray-700 mb-4">PDF 頁面裁切規則</label>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                        <label class="block text-sm font-bold text-gray-700 mb-3">第一份 PDF</label>
+                        <div class="flex gap-4">
+                            <div class="flex-1">
+                                <span class="text-xs text-gray-500">起始頁 (0-based)</span>
+                                <input type="number" id="first-start" value="0" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
+                            </div>
+                            <div class="flex-1">
+                                <span class="text-xs text-gray-500">結尾偏移 (如 -2)</span>
+                                <input type="number" id="first-end" value="-2" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                        <label class="block text-sm font-bold text-gray-700 mb-3">中間 PDF</label>
+                        <div class="flex gap-4">
+                            <div class="flex-1">
+                                <span class="text-xs text-gray-500">起始頁</span>
+                                <input type="number" id="mid-start" value="1" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
+                            </div>
+                            <div class="flex-1">
+                                <span class="text-xs text-gray-500">結尾偏移</span>
+                                <input type="number" id="mid-end" value="-2" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-gray-50 p-4 rounded-xl border border-gray-100">
+                        <label class="block text-sm font-bold text-gray-700 mb-3">最後一份 PDF</label>
+                        <div class="flex gap-4">
+                            <div class="flex-1">
+                                <span class="text-xs text-gray-500">起始頁</span>
+                                <input type="number" id="last-start" value="1" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
+                            </div>
+                            <div class="flex-1">
+                                <span class="text-xs text-gray-500">結尾偏移</span>
+                                <input type="number" id="last-end" value="0" class="w-full mt-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" />
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- 右側主要工作區 -->
-            <div class="md:col-span-2 space-y-6">
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
-                    
-                    <!-- Tab 切換 -->
-                    <div class="flex space-x-1 bg-gray-100 p-1 rounded-xl mb-5">
-                        <button id="tab-url" class="flex-1 py-2 text-sm font-medium rounded-lg transition-colors bg-white text-blue-600 shadow">
-                            網址自動合併 (實驗性)
-                        </button>
-                        <button id="tab-local" class="flex-1 py-2 text-sm font-medium rounded-lg transition-colors text-gray-500 hover:text-gray-700">
-                            本地檔案合併 (推薦)
-                        </button>
-                    </div>
-
-                    <!-- 模式 1: 網址處理區塊 -->
-                    <div id="panel-url" class="space-y-4">
-                        <div class="bg-blue-50 border border-blue-100 text-blue-800 text-xs p-3 rounded-lg leading-relaxed">
-                            <strong>注意：</strong>由於瀏覽器 CORS 限制，自動下載可能失敗。若無反應或失敗，請點擊下方「手動下載」連結，再切換到「本地檔案合併」。
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">GAS Proxy 網址 (必填)</label>
-                            <input type="text" id="proxy-url" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" placeholder="https://script.google.com/macros/s/.../exec" />
-                            <p class="text-xs text-gray-500 mt-1">請貼上你的 Google Apps Script 執行網址，程式會自動加上 `?url=...` 來取得 PDF 的 Base64。</p>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Google Slides 網址清單 (一行一個)</label>
-                            <textarea id="urls-input" class="w-full h-40 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 custom-scrollbar text-sm" placeholder="https://docs.google.com/presentation/d/.../edit">https://docs.google.com/presentation/d/1B47EKXlGhlndqLgaqNmz6GfiPDt8GlAmf9EgCXvPsio/edit?usp=sharing
-https://docs.google.com/presentation/d/1xIMxh418MtCIml-vxugIg4qpd-_sCBlJmdKm578s8GE/edit?usp=sharing
-https://docs.google.com/presentation/d/1If7clMkpAt_Ysi9cmxhXp8iRKogl84AVV_J-Ktwcgdo/edit?usp=sharing
-https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS1eg/edit?usp=sharing</textarea>
-                        </div>
-                        <button id="btn-process-url" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-xl transition flex justify-center items-center gap-2">
-                            <span id="btn-text-url">自動下載並合併</span>
-                            <span id="loader-url" class="loader hidden-panel"></span>
-                        </button>
-                        <div class="pt-4 border-t border-gray-100">
-                            <p class="text-sm text-gray-500 mb-2">如果自動下載失敗，點擊這裡手動下載 PDF：</p>
-                            <ul id="direct-links-list" class="text-xs space-y-1">
-                                <!-- 連結由 JS 動態產生 -->
-                            </ul>
-                        </div>
-                    </div>
-
-                    <!-- 模式 2: 本地檔案處理區塊 -->
-                    <div id="panel-local" class="space-y-4 hidden-panel">
-                        <div class="bg-green-50 border border-green-100 text-green-800 text-xs p-3 rounded-lg leading-relaxed">
-                            <strong>100% 成功率保證：</strong>將下載好的 PDF 檔案按照合併順序選取（或拖曳）到下方，程式將依照左側設定自動裁切與合併。
-                        </div>
-                        
-                        <div id="drop-zone" class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center bg-gray-50 hover:bg-gray-100 transition-colors relative cursor-pointer">
-                            <input type="file" id="file-input" multiple accept="application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-                            <div class="flex flex-col items-center pointer-events-none">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="12" y2="12"/><line x1="15" y1="15" x2="12" y2="12"/></svg>
-                                <p class="text-gray-600 font-medium">點擊或拖曳 PDF 檔案至此</p>
-                                <p class="text-gray-400 text-sm mt-1">請依照要合併的順序選取多個檔案</p>
-                            </div>
-                        </div>
-
-                        <div id="file-list-container" class="bg-gray-50 p-3 rounded-lg hidden-panel">
-                            <h4 class="text-xs font-semibold text-gray-500 mb-2 uppercase">已選取檔案 (<span id="file-count">0</span>)：</h4>
-                            <ul id="file-list" class="text-sm space-y-1 text-gray-700">
-                                <!-- 檔案列表由 JS 產生 -->
-                            </ul>
-                        </div>
-
-                        <button id="btn-process-local" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-xl transition flex justify-center items-center gap-2 opacity-50 cursor-not-allowed" disabled>
-                            <span id="btn-text-local">開始合併本地檔案</span>
-                            <span id="loader-local" class="loader hidden-panel"></span>
-                        </button>
-                    </div>
+        <!-- 3. 執行操作區 -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+            <div id="panel-url-action">
+                <div class="bg-blue-50 border border-blue-100 text-blue-800 text-xs p-3 rounded-lg leading-relaxed mb-4">
+                    <strong>注意：</strong>由於瀏覽器 CORS 限制，自動下載可能失敗。若無反應或失敗，請點擊下方「手動下載」連結，再切換到「本地檔案合併」。
                 </div>
-
-                <!-- 日誌控制台 -->
-                <div class="bg-gray-900 rounded-2xl shadow-sm border border-gray-800 overflow-hidden flex flex-col h-64">
-                    <div class="bg-gray-800 px-4 py-2 flex items-center justify-between border-b border-gray-700">
-                        <span class="text-gray-300 text-sm font-mono flex items-center gap-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
-                            執行日誌
-                        </span>
-                        <button id="btn-clear-logs" class="text-gray-400 hover:text-white text-xs hidden-panel">清除</button>
-                    </div>
-                    <div id="log-container" class="p-4 overflow-y-auto custom-scrollbar flex-1 font-mono text-sm text-gray-300 space-y-1">
-                        <div class="text-gray-500 italic text-center mt-8">等待執行...</div>
-                    </div>
+                <button id="btn-process-url" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-xl transition flex justify-center items-center gap-2 shadow-sm">
+                    <span id="btn-text-url">自動下載並合併</span>
+                    <span id="loader-url" class="loader hidden-panel"></span>
+                </button>
+                <div class="pt-4 mt-4 border-t border-gray-100">
+                    <p class="text-sm text-gray-500 mb-2">如果自動下載失敗，點擊這裡手動下載 PDF：</p>
+                    <ul id="direct-links-list" class="text-xs space-y-1">
+                        <!-- 連結由 JS 動態產生 -->
+                    </ul>
                 </div>
+            </div>
+
+            <div id="panel-local-action" class="hidden-panel">
+                <div class="bg-green-50 border border-green-100 text-green-800 text-xs p-3 rounded-lg leading-relaxed mb-4">
+                    <strong>100% 成功率保證：</strong>將下載好的 PDF 檔案按照合併順序選取（或拖曳）到上方，程式將依照設定自動裁切與合併。
+                </div>
+                <button id="btn-process-local" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-4 rounded-xl transition flex justify-center items-center gap-2 shadow-sm opacity-50 cursor-not-allowed" disabled>
+                    <span id="btn-text-local">開始合併本地檔案</span>
+                    <span id="loader-local" class="loader hidden-panel"></span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 4. 日誌控制台 -->
+        <div class="bg-gray-900 rounded-2xl shadow-sm border border-gray-800 overflow-hidden flex flex-col h-64">
+            <div class="bg-gray-800 px-4 py-2 flex items-center justify-between border-b border-gray-700">
+                <span class="text-gray-300 text-sm font-mono flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                    執行日誌
+                </span>
+                <button id="btn-clear-logs" class="text-gray-400 hover:text-white text-xs hidden-panel">清除</button>
+            </div>
+            <div id="log-container" class="p-4 overflow-y-auto custom-scrollbar flex-1 font-mono text-sm text-gray-300 space-y-1">
+                <div class="text-gray-500 italic text-center mt-8">等待執行...</div>
             </div>
         </div>
     </div>
@@ -211,8 +213,12 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
             // --- DOM 元素參考 ---
             const tabUrl = document.getElementById('tab-url');
             const tabLocal = document.getElementById('tab-local');
-            const panelUrl = document.getElementById('panel-url');
-            const panelLocal = document.getElementById('panel-local');
+            
+            // 將原本的 panel 拆分為 input 和 action 兩塊以便中間安插設定區
+            const panelUrlInput = document.getElementById('panel-url-input');
+            const panelUrlAction = document.getElementById('panel-url-action');
+            const panelLocalInput = document.getElementById('panel-local-input');
+            const panelLocalAction = document.getElementById('panel-local-action');
             
             const proxyUrlInput = document.getElementById('proxy-url');
             const urlsInput = document.getElementById('urls-input');
@@ -294,8 +300,11 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
                 currentMode = 'url';
                 tabUrl.className = "flex-1 py-2 text-sm font-medium rounded-lg transition-colors bg-white text-blue-600 shadow";
                 tabLocal.className = "flex-1 py-2 text-sm font-medium rounded-lg transition-colors text-gray-500 hover:text-gray-700";
-                panelUrl.classList.remove('hidden-panel');
-                panelLocal.classList.add('hidden-panel');
+                
+                panelUrlInput.classList.remove('hidden-panel');
+                panelUrlAction.classList.remove('hidden-panel');
+                panelLocalInput.classList.add('hidden-panel');
+                panelLocalAction.classList.add('hidden-panel');
             });
 
             tabLocal.addEventListener('click', () => {
@@ -303,8 +312,11 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
                 currentMode = 'local';
                 tabLocal.className = "flex-1 py-2 text-sm font-medium rounded-lg transition-colors bg-white text-blue-600 shadow";
                 tabUrl.className = "flex-1 py-2 text-sm font-medium rounded-lg transition-colors text-gray-500 hover:text-gray-700";
-                panelLocal.classList.remove('hidden-panel');
-                panelUrl.classList.add('hidden-panel');
+                
+                panelLocalInput.classList.remove('hidden-panel');
+                panelLocalAction.classList.remove('hidden-panel');
+                panelUrlInput.classList.add('hidden-panel');
+                panelUrlAction.classList.add('hidden-panel');
             });
 
             // --- 網址工具函數 ---
@@ -515,10 +527,16 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
                             throw new Error(`伺服器回應 ${response.status}。GAS 執行可能發生錯誤或逾時。`);
                         }
                         
-                        const responseText = await response.text();
+                        // 改為解析 JSON 回傳格式
+                        const responseJson = await response.json();
                         
-                        // 清理 base64 (防範 GAS 包裝了 data:application/pdf;base64, 前綴)
-                        let base64Data = responseText.trim();
+                        if (!responseJson.success) {
+                            throw new Error("GAS 代理伺服器回傳失敗狀態 (success: false)");
+                        }
+                        
+                        let base64Data = responseJson.base64;
+                        
+                        // 防範字串內如果意外包含 data:application/pdf;base64, 前綴
                         if (base64Data.includes(',')) {
                             base64Data = base64Data.split(',')[1];
                         }
