@@ -4,7 +4,8 @@ import {
 } from './modules/dom.js';
 import {
     restorePersistedInputs,
-    bindPersistedInputs
+    bindPersistedInputs,
+    loadDefaultUrlsFromFile
 } from './modules/storage.js';
 import {
     createLogger
@@ -24,7 +25,7 @@ import {
     createLocalMode
 } from './modules/local-mode.js';
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
     const {
         PDFDocument
     } = PDFLib;
@@ -35,11 +36,19 @@ document.addEventListener('DOMContentLoaded', () => {
         isProcessing: false
     };
 
-    restorePersistedInputs({
+    const {
+        hasSavedUrls
+    } = restorePersistedInputs({
         outFilename: dom.outFilename,
         proxyUrlInput: dom.proxyUrlInput,
         urlsInput: dom.urlsInput
     });
+
+    if (!hasSavedUrls) {
+        await loadDefaultUrlsFromFile({
+            urlsInput: dom.urlsInput
+        });
+    }
     bindPersistedInputs({
         outFilename: dom.outFilename,
         proxyUrlInput: dom.proxyUrlInput

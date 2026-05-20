@@ -7,3 +7,10 @@ All notable changes to this project will be documented in this file.
 ### Added
 - Initialize changelog with the first release entry.
 - Complete `index.html` as a full-featured Google Slides PDF merger with URL/local input modes, page-trimming rules, processing logs, and merged file download support.
+- Add `url_list.txt` as an editable source of default shared Google Slides URLs.
+- Add a GitHub Actions workflow for automated E2E testing via Docker Compose, including failure artifact uploads for Playwright reports and videos.
+
+### Changed
+- Update startup behavior to load URLs from `url_list.txt` when `pdfMerger_urls` is not present in localStorage.
+- Change the default output filename to `merged_pdf_demo.pdf`.
+- Replace remote `pdf-lib` CDN usage with a locally vendored `scripts/vendor/pdf-lib.min.js` and update service worker cache entries/version for offline-friendly loading.

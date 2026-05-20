@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gslide-pdf-merge-v1';
+const CACHE_NAME = 'gslide-pdf-merge-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -7,7 +7,7 @@ const ASSETS_TO_CACHE = [
   './manifest.json',
   './assets/favicon/favicon.png',
   'https://cdn.tailwindcss.com',
-  'https://unpkg.com/pdf-lib/dist/pdf-lib.min.js'
+  './scripts/vendor/pdf-lib.min.js'
 ];
 
 // Install event: cache assets

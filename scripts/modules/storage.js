@@ -17,6 +17,47 @@ export const restorePersistedInputs = ({
     const savedUrls = localStorage.getItem('pdfMerger_urls');
     if (savedUrls) {
         urlsInput.value = savedUrls;
+        return {
+            hasSavedUrls: true
+        };
+    }
+
+    return {
+        hasSavedUrls: false
+    };
+};
+
+export const loadDefaultUrlsFromFile = async ({
+    urlsInput,
+    filePath = './url_list.txt'
+}) => {
+    if (urlsInput.value.trim() !== '') {
+        return false;
+    }
+
+    try {
+        const response = await fetch(filePath, {
+            cache: 'no-store'
+        });
+
+        if (!response.ok) {
+            return false;
+        }
+
+        const text = await response.text();
+        const urls = text
+            .split('\n')
+            .map((line) => line.trim())
+            .filter((line) => line !== '' && !line.startsWith('#'));
+
+        if (urls.length === 0) {
+            return false;
+        }
+
+        urlsInput.value = urls.join('\n');
+        return true;
+    } catch (_error) {
+        return false;
     }
 };
 

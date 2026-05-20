@@ -14,7 +14,7 @@
 
     <!-- 僅引入 Tailwind CSS (樣式) 及 PDF-Lib (處理PDF) -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+    <script src="scripts/vendor/pdf-lib.min.js"></script>
     <link rel="stylesheet" href="styles/style.css">
 </head>
 <body class="text-gray-800">
@@ -48,10 +48,7 @@
             <div id="panel-url-input" class="space-y-4">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">Google Slides 網址清單 (一行一個)</label>
-                    <textarea id="urls-input" class="w-full h-40 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 custom-scrollbar text-sm" placeholder="https://docs.google.com/presentation/d/.../edit">https://docs.google.com/presentation/d/1B47EKXlGhlndqLgaqNmz6GfiPDt8GlAmf9EgCXvPsio/edit?usp=sharing
-https://docs.google.com/presentation/d/1xIMxh418MtCIml-vxugIg4qpd-_sCBlJmdKm578s8GE/edit?usp=sharing
-https://docs.google.com/presentation/d/1If7clMkpAt_Ysi9cmxhXp8iRKogl84AVV_J-Ktwcgdo/edit?usp=sharing
-https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS1eg/edit?usp=sharing</textarea>
+                    <textarea id="urls-input" class="w-full h-40 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 custom-scrollbar text-sm" placeholder="https://docs.google.com/presentation/d/.../edit"></textarea>
                 </div>
                 
                 <!-- 從下方移上來的按鈕與提示 -->
@@ -105,7 +102,7 @@ https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">輸出檔名</label>
-                    <input type="text" id="out-filename" value="迎戰AI時代：學術研究的知識獲取與學術倫理挑戰" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    <input type="text" id="out-filename" value="merged_pdf_demo.pdf" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-gray-700 mb-2">
