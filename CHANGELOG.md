@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 - Add a GitHub Actions workflow for automated E2E testing via Docker Compose, including failure artifact uploads for Playwright reports and videos.
 - Add `.jslintrc` with browser/module ES11 defaults, project globals (`PDFLib`, `self`, `caches`), and vendor script exclusions to standardize JSHint checks.
 - Add project skill `.cursor/skills/readme-bilingual-sync/SKILL.md` to enforce bilingual README maintenance rules.
+- Add `gas_proxy/gas_proxy.gs` as a Google Apps Script web-app proxy that fetches export files and returns Base64 JSON payloads for URL merge mode.
 
 ### Changed
 
@@ -23,3 +24,5 @@ All notable changes to this project will be documented in this file.
 - Update the E2E page-title assertion to match the current app title (`Google Slides PDF 合併器`).
 - Revise both README files to focus on user-facing operations, clarify URL-mode access limitations for public files, and keep English/Traditional Chinese content synchronized.
 - Add bidirectional language switch links in both `README.md` and `README_zh_tw.md`.
+- Expand both README files with a dedicated GAS proxy setup section, including deployment steps, authorization flow, and script URL format example.
+- Add the public Google Drive demo folder link to both README Demo sections for shared sample slide files.

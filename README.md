@@ -7,6 +7,7 @@ HTML GDrive PDF Merge is a browser-based PDF merger designed for Google Slides w
 ## Demo
 
 - [Live Demo](https://pulipulichen.github.io/HTML-GDrive-PDF-Merge/)
+- [Public Google Drive Folder for Demo Slides](https://drive.google.com/drive/folders/17y7T0lHtHPQ-PTzyFacbtIWMIizZ6RTV?usp=sharing)
 
 ## Features
 
@@ -31,6 +32,20 @@ HTML GDrive PDF Merge is a browser-based PDF merger designed for Google Slides w
 - If URL mode fails, use the generated direct download links, download the PDFs manually, and switch to local mode.
 - In local mode, drag and drop or select multiple PDFs, check the order, then click **Start Local Merge**.
 - Adjust output filename and page-trimming rules as needed, then download the merged result.
+
+## GAS Proxy Setup (`gas_proxy/gas_proxy.gs`)
+
+1. Open [Google Apps Script](https://script.google.com/) and create a new project.
+2. Copy the content from `gas_proxy/gas_proxy.gs` in this repository, then paste it into the script editor (replace default code).
+3. Save the project, then run `dummyAuthorizationTrigger` once to grant required Drive access permissions.
+4. Deploy the script as a **Web app**:
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+5. Copy the deployed Web App URL and paste it into the **GAS Proxy URL** field in this app.
+   - URL format example: `https://script.google.com/macros/s/AKfyc.....ihB/exec`
+6. Test with a publicly accessible Google Slides URL in URL mode.
+
+If you update the script later, redeploy the Web App and use the new deployment URL if Google Apps Script generates one.
 
 ## Access Limitations
 
