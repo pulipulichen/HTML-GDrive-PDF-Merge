@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Slides PDF 合併器 (原生JS版)</title>
+    <!-- 僅引入 Tailwind CSS (樣式) 及 PDF-Lib (處理PDF) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+    
+    <style>
+        body { background-color: #f3f4f6; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+        
+        .loader { 
+            border: 3px solid rgba(255,255,255,0.3); 
+            border-top: 3px solid white; 
+            border-radius: 50%; 
+            width: 20px; 
+            height: 20px; 
+            animation: spin 1s linear infinite; 
+            display: inline-block;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        .hidden-panel { display: none; }
+        
+        /* 檔案拖曳區的 Hover 效果 */
+        #drop-zone.dragover {
+            background-color: #e5e7eb;
+            border-color: #3b82f6;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div class="max-w-4xl mx-auto p-4 md:p-8 min-h-screen flex flex-col gap-6">
+        <!-- Header -->
+        <header class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-gray-800">Google Slides PDF 合併器</h1>
+                <p class="text-sm text-gray-500 mt-1">純原生 HTML/JS 版本 - 輕量、快速、保護隱私</p>
+            </div>
+            <div class="hidden sm:block text-blue-500">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M8 13h2"/><path d="M8 17h2"/><path d="M14 13h2"/><path d="M14 17h2"/></svg>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- 左側設定區 -->
+            <div class="md:col-span-1 space-y-6">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                    <h2 class="text-lg font-semibold text-gray-700 mb-4 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        裁切與輸出設定
+                    </h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-600 mb-1">輸出檔名</label>
+                            <input type="text" id="out-filename" value="迎戰AI時代：學術研究的知識獲取與學術倫理挑戰" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                        </div>
+                        
+                        <div class="pt-2 border-t border-gray-100">
+                            <label class="block text-sm font-bold text-gray-700 mb-2">第一份 PDF</label>
+                            <div class="flex gap-2">
+                                <div class="flex-1">
+                                    <span class="text-xs text-gray-500">起始頁 (0-based)</span>
+                                    <input type="number" id="first-start" value="0" class="w-full px-2 py-1 border rounded focus:ring-blue-500 focus:border-blue-500" />
+                                </div>
+                                <div class="flex-1">
+                                    <span class="text-xs text-gray-500">結尾偏移 (如 -2)</span>
+                                    <input type="number" id="first-end" value="-2" class="w-full px-2 py-1 border rounded focus:ring-blue-500 focus:border-blue-500" />
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="pt-2 border-t border-gray-100">
+                            <label class="block text-sm font-bold text-gray-700 mb-2">中間 PDF</label>
+                            <div class="flex gap-2">
+                                <div class="flex-1">
+                                    <span class="text-xs text-gray-500">起始頁</span>
+                                    <input type="number" id="mid-start" value="1" class="w-full px-2 py-1 border rounded focus:ring-blue-500 focus:border-blue-500" />
+                                </div>
+                                <div class="flex-1">
+                                    <span class="text-xs text-gray-500">結尾偏移</span>
+                                    <input type="number" id="mid-end" value="-2" class="w-full px-2 py-1 border rounded focus:ring-blue-500 focus:border-blue-500" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-2 border-t border-gray-100">
+                            <label class="block text-sm font-bold text-gray-700 mb-2">最後一份 PDF</label>
+                            <div class="flex gap-2">
+                                <div class="flex-1">
+                                    <span class="text-xs text-gray-500">起始頁</span>
+                                    <input type="number" id="last-start" value="1" class="w-full px-2 py-1 border rounded focus:ring-blue-500 focus:border-blue-500" />
+                                </div>
+                                <div class="flex-1">
+                                    <span class="text-xs text-gray-500">結尾偏移</span>
+                                    <input type="number" id="last-end" value="0" class="w-full px-2 py-1 border rounded focus:ring-blue-500 focus:border-blue-500" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右側主要工作區 -->
+            <div class="md:col-span-2 space-y-6">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100">
+                    
+                    <!-- Tab 切換 -->
+                    <div class="flex space-x-1 bg-gray-100 p-1 rounded-xl mb-5">
+                        <button id="tab-url" class="flex-1 py-2 text-sm font-medium rounded-lg transition-colors bg-white text-blue-600 shadow">
+                            網址自動合併 (實驗性)
+                        </button>
+                        <button id="tab-local" class="flex-1 py-2 text-sm font-medium rounded-lg transition-colors text-gray-500 hover:text-gray-700">
+                            本地檔案合併 (推薦)
+                        </button>
+                    </div>
+
+                    <!-- 模式 1: 網址處理區塊 -->
+                    <div id="panel-url" class="space-y-4">
+                        <div class="bg-blue-50 border border-blue-100 text-blue-800 text-xs p-3 rounded-lg leading-relaxed">
+                            <strong>注意：</strong>由於瀏覽器 CORS 限制，自動下載可能失敗。若無反應或失敗，請點擊下方「手動下載」連結，再切換到「本地檔案合併」。
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Google Slides 網址清單 (一行一個)</label>
+                            <textarea id="urls-input" class="w-full h-40 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 custom-scrollbar text-sm" placeholder="https://docs.google.com/presentation/d/.../edit">https://docs.google.com/presentation/d/1B47EKXlGhlndqLgaqNmz6GfiPDt8GlAmf9EgCXvPsio/edit?usp=sharing
+https://docs.google.com/presentation/d/1xIMxh418MtCIml-vxugIg4qpd-_sCBlJmdKm578s8GE/edit?usp=sharing
+https://docs.google.com/presentation/d/1If7clMkpAt_Ysi9cmxhXp8iRKogl84AVV_J-Ktwcgdo/edit?usp=sharing
+https://docs.google.com/presentation/d/18lAlzdijUjj2czf9-MI6etOtR6F-UztECpKgC4uS1eg/edit?usp=sharing</textarea>
+                        </div>
+                        <button id="btn-process-url" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-xl transition flex justify-center items-center gap-2">
+                            <span id="btn-text-url">自動下載並合併</span>
+                            <span id="loader-url" class="loader hidden-panel"></span>
+                        </button>
+                        <div class="pt-4 border-t border-gray-100">
+                            <p class="text-sm text-gray-500 mb-2">如果自動下載失敗，點擊這裡手動下載 PDF：</p>
+                            <ul id="direct-links-list" class="text-xs space-y-1">
+                                <!-- 連結由 JS 動態產生 -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- 模式 2: 本地檔案處理區塊 -->
+                    <div id="panel-local" class="space-y-4 hidden-panel">
+                        <div class="bg-green-50 border border-green-100 text-green-800 text-xs p-3 rounded-lg leading-relaxed">
+                            <strong>100% 成功率保證：</strong>將下載好的 PDF 檔案按照合併順序選取（或拖曳）到下方，程式將依照左側設定自動裁切與合併。
+                        </div>
+                        
+                        <div id="drop-zone" class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center bg-gray-50 hover:bg-gray-100 transition-colors relative cursor-pointer">
+                            <input type="file" id="file-input" multiple accept="application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+                            <div class="flex flex-col items-center pointer-events-none">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="mb-3"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="12" y2="12"/><line x1="15" y1="15" x2="12" y2="12"/></svg>
+                                <p class="text-gray-600 font-medium">點擊或拖曳 PDF 檔案至此</p>
+                                <p class="text-gray-400 text-sm mt-1">請依照要合併的順序選取多個檔案</p>
+                            </div>
+                        </div>
+
+                        <div id="file-list-container" class="bg-gray-50 p-3 rounded-lg hidden-panel">
+                            <h4 class="text-xs font-semibold text-gray-500 mb-2 uppercase">已選取檔案 (<span id="file-count">0</span>)：</h4>
+                            <ul id="file-list" class="text-sm space-y-1 text-gray-700">
+                                <!-- 檔案列表由 JS 產生 -->
+                            </ul>
+                        </div>
+
+                        <button id="btn-process-local" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-xl transition flex justify-center items-center gap-2 opacity-50 cursor-not-allowed" disabled>
+                            <span id="btn-text-local">開始合併本地檔案</span>
+                            <span id="loader-local" class="loader hidden-panel"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 日誌控制台 -->
+                <div class="bg-gray-900 rounded-2xl shadow-sm border border-gray-800 overflow-hidden flex flex-col h-64">
+                    <div class="bg-gray-800 px-4 py-2 flex items-center justify-between border-b border-gray-700">
+                        <span class="text-gray-300 text-sm font-mono flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+                            執行日誌
+                        </span>
+                        <button id="btn-clear-logs" class="text-gray-400 hover:text-white text-xs hidden-panel">清除</button>
+                    </div>
+                    <div id="log-container" class="p-4 overflow-y-auto custom-scrollbar flex-1 font-mono text-sm text-gray-300 space-y-1">
+                        <div class="text-gray-500 italic text-center mt-8">等待執行...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 應用程式邏輯 -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const { PDFDocument } = PDFLib;
+
+            // --- 狀態變數 ---
+            let currentMode = 'url';
+            let localFilesArray = [];
+            let isProcessing = false;
+
+            // --- DOM 元素參考 ---
+            const tabUrl = document.getElementById('tab-url');
+            const tabLocal = document.getElementById('tab-local');
+            const panelUrl = document.getElementById('panel-url');
+            const panelLocal = document.getElementById('panel-local');
+            
+            const urlsInput = document.getElementById('urls-input');
+            const directLinksList = document.getElementById('direct-links-list');
+            const btnProcessUrl = document.getElementById('btn-process-url');
+            const btnTextUrl = document.getElementById('btn-text-url');
+            const loaderUrl = document.getElementById('loader-url');
+
+            const fileInput = document.getElementById('file-input');
+            const dropZone = document.getElementById('drop-zone');
+            const fileListContainer = document.getElementById('file-list-container');
+            const fileList = document.getElementById('file-list');
+            const fileCount = document.getElementById('file-count');
+            const btnProcessLocal = document.getElementById('btn-process-local');
+            const btnTextLocal = document.getElementById('btn-text-local');
+            const loaderLocal = document.getElementById('loader-local');
+
+            const logContainer = document.getElementById('log-container');
+            const btnClearLogs = document.getElementById('btn-clear-logs');
+            
+            const outFilename = document.getElementById('out-filename');
+
+            // --- 日誌系統 ---
+            const addLog = (msg, type = 'info') => {
+                if (logContainer.querySelector('.italic')) {
+                    logContainer.innerHTML = ''; // 移除「等待執行...」
+                }
+                
+                const time = new Date().toLocaleTimeString();
+                const div = document.createElement('div');
+                
+                let colorClass = 'text-gray-300';
+                if (type === 'error') colorClass = 'text-red-400';
+                if (type === 'success') colorClass = 'text-green-400';
+                
+                div.className = colorClass;
+                div.innerHTML = `<span class="text-gray-500 mr-2">[${time}]</span>${msg}`;
+                
+                logContainer.appendChild(div);
+                logContainer.scrollTop = logContainer.scrollHeight;
+                btnClearLogs.classList.remove('hidden-panel');
+            };
+
+            btnClearLogs.addEventListener('click', () => {
+                logContainer.innerHTML = '<div class="text-gray-500 italic text-center mt-8">等待執行...</div>';
+                btnClearLogs.classList.add('hidden-panel');
+            });
+
+            // --- UI 互動邏輯 (Tab 切換) ---
+            tabUrl.addEventListener('click', () => {
+                if(isProcessing) return;
+                currentMode = 'url';
+                tabUrl.className = "flex-1 py-2 text-sm font-medium rounded-lg transition-colors bg-white text-blue-600 shadow";
+                tabLocal.className = "flex-1 py-2 text-sm font-medium rounded-lg transition-colors text-gray-500 hover:text-gray-700";
+                panelUrl.classList.remove('hidden-panel');
+                panelLocal.classList.add('hidden-panel');
+            });
+
+            tabLocal.addEventListener('click', () => {
+                if(isProcessing) return;
+                currentMode = 'local';
+                tabLocal.className = "flex-1 py-2 text-sm font-medium rounded-lg transition-colors bg-white text-blue-600 shadow";
+                tabUrl.className = "flex-1 py-2 text-sm font-medium rounded-lg transition-colors text-gray-500 hover:text-gray-700";
+                panelLocal.classList.remove('hidden-panel');
+                panelUrl.classList.add('hidden-panel');
+            });
+
+            // --- 網址工具函數 ---
+            const getUrlList = () => urlsInput.value.split('\n').filter(u => u.trim() !== '');
+
+            const convertToPdfUrl = (url) => {
+                const prefix = "https://docs.google.com/presentation/d/";
+                const cleanUrl = url.trim();
+                if (cleanUrl.startsWith(prefix)) {
+                    const fileId = cleanUrl.substring(prefix.length).split("/")[0];
+                    return `${prefix}${fileId}/export/pdf`;
+                }
+                return cleanUrl;
+            };
+
+            const updateDirectLinks = () => {
+                const urls = getUrlList();
+                directLinksList.innerHTML = '';
+                urls.forEach((url, idx) => {
+                    const pdfUrl = convertToPdfUrl(url);
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <a href="${pdfUrl}" target="_blank" rel="noopener noreferrer" class="text-blue-500 hover:underline flex items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            下載第 ${idx + 1} 份 PDF
+                        </a>
+                    `;
+                    directLinksList.appendChild(li);
+                });
+            };
+
+            urlsInput.addEventListener('input', updateDirectLinks);
+            updateDirectLinks(); // 初始化
+
+            // --- 檔案處理邏輯 ---
+            const updateFileListUI = () => {
+                fileList.innerHTML = '';
+                if (localFilesArray.length > 0) {
+                    fileListContainer.classList.remove('hidden-panel');
+                    fileCount.textContent = localFilesArray.length;
+                    
+                    localFilesArray.forEach((file, idx) => {
+                        const li = document.createElement('li');
+                        li.className = "flex items-center gap-2";
+                        li.innerHTML = `
+                            <span class="w-5 h-5 bg-blue-100 text-blue-700 rounded-full flex items-center justify-center text-xs font-bold shrink-0">${idx + 1}</span>
+                            <span class="truncate flex-1">${file.name}</span>
+                        `;
+                        fileList.appendChild(li);
+                    });
+
+                    btnProcessLocal.classList.remove('opacity-50', 'cursor-not-allowed');
+                    btnProcessLocal.disabled = false;
+                } else {
+                    fileListContainer.classList.add('hidden-panel');
+                    btnProcessLocal.classList.add('opacity-50', 'cursor-not-allowed');
+                    btnProcessLocal.disabled = true;
+                }
+            };
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    // 將選取的檔案轉換為陣列
+                    localFilesArray = Array.from(e.target.files);
+                    // 根據檔名做簡單排序確保順序正確 (選填)
+                    localFilesArray.sort((a, b) => a.name.localeCompare(b.name));
+                    updateFileListUI();
+                }
+            });
+
+            // 處理拖曳效果
+            dropZone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+            ['dragleave', 'dragend', 'drop'].forEach(evt => {
+                dropZone.addEventListener(evt, () => dropZone.classList.remove('dragover'));
+            });
+
+            // --- PDF 核心處理邏輯 ---
+            const getPagesToKeep = (totalCount, rule) => {
+                let start = rule[0];
+                let end = totalCount + rule[1]; // exclusive
+                if (start < 0) start = 0;
+                if (end > totalCount) end = totalCount;
+                if (start > end) return [];
+                
+                const indices = [];
+                for (let i = start; i < end; i++) {
+                    indices.push(i);
+                }
+                return indices;
+            };
+
+            const downloadBlob = (bytes, filename) => {
+                const blob = new Blob([bytes], { type: "application/pdf" });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                let finalName = filename.trim() || "merged_document";
+                a.download = finalName.endsWith(".pdf") ? finalName : `${finalName}.pdf`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            };
+
+            const toggleProcessingState = (processing, mode) => {
+                isProcessing = processing;
+                const targetBtn = mode === 'url' ? btnProcessUrl : btnProcessLocal;
+                const targetText = mode === 'url' ? btnTextUrl : btnTextLocal;
+                const targetLoader = mode === 'url' ? loaderUrl : loaderLocal;
+                
+                if (processing) {
+                    targetBtn.classList.add('opacity-70', 'cursor-not-allowed');
+                    targetBtn.disabled = true;
+                    targetText.classList.add('hidden-panel');
+                    targetLoader.classList.remove('hidden-panel');
+                    // 鎖定另一個 tab
+                    tabUrl.classList.add('pointer-events-none', 'opacity-50');
+                    tabLocal.classList.add('pointer-events-none', 'opacity-50');
+                } else {
+                    targetBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+                    targetBtn.disabled = false;
+                    targetText.classList.remove('hidden-panel');
+                    targetLoader.classList.add('hidden-panel');
+                    
+                    tabUrl.classList.remove('pointer-events-none', 'opacity-50');
+                    tabLocal.classList.remove('pointer-events-none', 'opacity-50');
+                }
+            };
+
+            const mergePdfBuffers = async (pdfDataArray) => {
+                addLog("初始化合併程序...", 'info');
+                const mergedPdf = await PDFDocument.create();
+                
+                // 取得 UI 上的規則設定
+                const rFirst = [parseInt(document.getElementById('first-start').value), parseInt(document.getElementById('first-end').value)];
+                const rMid = [parseInt(document.getElementById('mid-start').value), parseInt(document.getElementById('mid-end').value)];
+                const rLast = [parseInt(document.getElementById('last-start').value), parseInt(document.getElementById('last-end').value)];
+
+                for (let i = 0; i < pdfDataArray.length; i++) {
+                    try {
+                        addLog(`正在讀取第 ${i + 1} 份 PDF 檔案結構...`, 'info');
+                        const pdfDoc = await PDFDocument.load(pdfDataArray[i]);
+                        const totalPages = pdfDoc.getPageCount();
+
+                        let currentRule = rMid;
+                        if (i === 0) currentRule = rFirst;
+                        else if (i === pdfDataArray.length - 1) currentRule = rLast;
+                        if (pdfDataArray.length === 1) currentRule = rFirst;
+
+                        const pageIndices = getPagesToKeep(totalPages, currentRule);
+                        addLog(`第 ${i + 1} 份 PDF 共 ${totalPages} 頁，計畫保留索引: ${pageIndices.length > 0 ? `${pageIndices[0]} 到 ${pageIndices[pageIndices.length-1]}` : '無'}`, 'info');
+
+                        if (pageIndices.length > 0) {
+                            const copiedPages = await mergedPdf.copyPages(pdfDoc, pageIndices);
+                            copiedPages.forEach((page) => mergedPdf.addPage(page));
+                        }
+                    } catch (error) {
+                        addLog(`處理第 ${i + 1} 份 PDF 時發生錯誤: ${error.message}`, 'error');
+                        throw error;
+                    }
+                }
+
+                addLog("正在生成最終 PDF 檔案...", 'info');
+                const mergedPdfBytes = await mergedPdf.save();
+                addLog("✅ 合併完成！正在觸發下載...", 'success');
+                downloadBlob(mergedPdfBytes, outFilename.value);
+            };
+
+            // --- 執行按鈕事件 ---
+            btnProcessUrl.addEventListener('click', async () => {
+                const urls = getUrlList();
+                if (urls.length === 0) {
+                    addLog("請輸入至少一個網址", 'error');
+                    return;
+                }
+
+                logContainer.innerHTML = '';
+                toggleProcessingState(true, 'url');
+
+                const pdfBuffers = [];
+                const corsProxy = "https://corsproxy.io/?"; // 使用公開的 CORS Proxy
+
+                try {
+                    for (let i = 0; i < urls.length; i++) {
+                        const pdfUrl = convertToPdfUrl(urls[i]);
+                        addLog(`準備下載 (${i + 1}/${urls.length}): ${pdfUrl}`, 'info');
+                        
+                        const proxyUrl = corsProxy + encodeURIComponent(pdfUrl);
+                        const response = await fetch(proxyUrl);
+                        
+                        if (!response.ok) {
+                            throw new Error(`伺服器回應 ${response.status}。CORS Proxy 可能被 Google 阻擋。`);
+                        }
+                        
+                        const buffer = await response.arrayBuffer();
+                        pdfBuffers.push(buffer);
+                        addLog(`成功下載第 ${i + 1} 份檔案 (${(buffer.byteLength / 1024 / 1024).toFixed(2)} MB)`, 'success');
+                    }
+
+                    await mergePdfBuffers(pdfBuffers);
+                } catch (error) {
+                    addLog(`❌ 自動下載失敗: ${error.message}`, 'error');
+                    addLog(`💡 建議：因為瀏覽器安全限制，這是預期狀況。請點擊上方連結手動下載後，切換到「本地檔案合併」。`, 'error');
+                } finally {
+                    toggleProcessingState(false, 'url');
+                }
+            });
+
+            btnProcessLocal.addEventListener('click', async () => {
+                if (localFilesArray.length === 0) return;
+                
+                logContainer.innerHTML = '';
+                toggleProcessingState(true, 'local');
+
+                try {
+                    const pdfBuffers = [];
+                    for (let i = 0; i < localFilesArray.length; i++) {
+                        const file = localFilesArray[i];
+                        addLog(`載入檔案 (${i + 1}/${localFilesArray.length}): ${file.name}`, 'info');
+                        
+                        // 讀取為 ArrayBuffer
+                        const buffer = await new Promise((resolve, reject) => {
+                            const reader = new FileReader();
+                            reader.onload = (e) => resolve(e.target.result);
+                            reader.onerror = (e) => reject(new Error("檔案讀取失敗"));
+                            reader.readAsArrayBuffer(file);
+                        });
+                        
+                        pdfBuffers.push(buffer);
+                    }
+                    
+                    await mergePdfBuffers(pdfBuffers);
+                } catch (error) {
+                    addLog(`❌ 處理本地檔案時發生錯誤: ${error.message}`, 'error');
+                } finally {
+                    toggleProcessingState(false, 'local');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
